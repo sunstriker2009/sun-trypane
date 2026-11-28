@@ -1,4 +1,4 @@
-// Feasibility-only protocol: preload assets, then check once in a disposable worker.
+// Preload assets, then check once in a disposable worker.
 import '../../../dist/browser-go-typecheck/wasm_exec.js';
 
 try {
@@ -16,7 +16,12 @@ try {
       self.postMessage({ failure: 'The Go type checker could not complete the run.' });
     }
   }, { once: true });
-  self.postMessage({ ready: true });
+  const timing = performance.getEntriesByName(response.url).at(-1);
+  self.postMessage({ ready: true, wasmTransfer: {
+    encodedBytes: timing?.encodedBodySize > 0 ? timing.encodedBodySize : null,
+    decodedBytes: timing?.decodedBodySize > 0 ? timing.decodedBodySize : null,
+    transferBytes: timing?.transferSize > 0 ? timing.transferSize : null,
+  } });
 } catch {
   self.postMessage({ failure: 'The Go type checker could not load.' });
 }

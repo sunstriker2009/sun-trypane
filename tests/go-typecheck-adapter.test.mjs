@@ -18,8 +18,9 @@ test('type checker waits for readiness, checks source, then releases the worker'
   const { adapter, workers, context } = setup();
   const load = adapter.load(context);
   assert.deepEqual(workers[0].messages, []);
-  workers[0].respond({ ready: true });
+  workers[0].respond({ ready: true, wasmTransfer: { encodedBytes: 3000, decodedBytes: 10000, transferBytes: 0 } });
   await load;
+  assert.deepEqual(adapter.wasmTransfer, { encodedBytes: 3000, decodedBytes: 10000, transferBytes: null });
   const run = adapter.run('package main', context);
   assert.deepEqual(workers[0].messages, [{ source: 'package main' }]);
   workers[0].respond({ result: valid });

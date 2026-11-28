@@ -21,3 +21,7 @@ cp -R -- "$repo_root/dist/browser-go" "$site_dir/dist/"
 test -s "$site_dir/dist/browser-go/json-compact.wasm"
 test -s "$site_dir/dist/browser-go/source-check.wasm"
 test -s "$site_dir/dist/browser-go/wasm_exec.js"
+# Opt-in type-checking trial; the existing demos do not load this runtime.
+mkdir -p "$site_dir/previews/go-types"
+tar -xzf "$repo_root/dist/go-typecheck-preview.tar.gz" -C "$site_dir/previews/go-types"
+test -s "$site_dir/previews/go-types/index.html"
