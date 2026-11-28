@@ -4,6 +4,8 @@ The [Go JSON compactor](https://sunstriker2009.github.io/sun-trypane/demo/go-jso
 
 The [Go source checker](https://sunstriker2009.github.io/sun-trypane/demo/go-check.html) parses a single file in the browser and previews Go formatting. It checks syntax and reports physical lines and UTF-8 byte columns. The source limit is 8 KiB and the preview limit is 64 KiB. Type checking and execution are available through the local Go editor.
 
+The separate [browser type-checking spike](typecheck/README.md) verifies offline type checking for one file importing `fmt`, `strings`, `math` and `strconv`. It records the extra download and startup cost and is not part of the public source checker.
+
 Build locally with Node.js 24, Go 1.26, and Python 3:
 
 ```sh
