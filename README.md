@@ -19,6 +19,7 @@ TryPane is an embeddable **Try It** pane for testing code and inspecting results
 | Run editable C# through an editor or script | [Local C# editor and CLI](prototype/csharp/README.md) | Local Docker |
 | Compact JSON with Go on a static site | [Go JSON compactor](https://sunstriker2009.github.io/sun-trypane/demo/go-json.html) | Browser |
 | Check Go syntax and preview formatting | [Go source checker](https://sunstriker2009.github.io/sun-trypane/demo/go-check.html) | Browser |
+| Check Go types with fmt, strings, math and strconv | [Go type checker](https://sunstriker2009.github.io/sun-trypane/previews/go-types/) | Browser; [phone acceptance](docs/operations/GO-PHONE-ACCEPTANCE.md) |
 | Run a Go console snippet through an editor or script | [Local Go editor and CLI](prototype/go/README.md) | Local Docker |
 | Verify the isolated browser runner | [Fixed C# execution probes](prototype/browser-csharp/runner-host/README.md) | GitHub Actions |
 
