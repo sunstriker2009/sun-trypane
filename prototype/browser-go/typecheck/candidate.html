@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go type-checking preview · TryPane</title>
+  <link rel="stylesheet" href="demo/demo.css">
+  <script type="module" src="dist/prototype/browser-go/typecheck/editor.js"></script>
+  <style>.try-pane__result { overflow-wrap: anywhere; }</style>
+</head>
+<body>
+  <main>
+    <h1>Go type-checking preview</h1>
+    <p>Check one Go file. Supported imports: <code>fmt</code>, <code>strings</code>, <code>math</code>, <code>strconv</code>. Other imports are unavailable.</p>
+    <p>The first check downloads about 10 MB. Your source stays in this browser. Checks do not run your program.</p>
+    <label for="source">Go source</label>
+    <textarea id="source" rows="12" maxlength="8192" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">package main
+
+import "strings"
+
+func main() {
+    _ = strings.ToUpper(123)
+}</textarea>
+    <div id="try-it"></div>
+  </main>
+</body>
+</html>
