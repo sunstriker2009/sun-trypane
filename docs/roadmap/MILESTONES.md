@@ -36,6 +36,7 @@ Use the [runner playbook](../operations/RUNNER-PLAYBOOK.md) to plan and verify s
 | M21 · Local Go editor | Connect TryPane to the local Go runner with source and preset input fields. | In Chromium, verify streamed output, compiler location jumps, one active run, cancellation with input preserved, and rerun. | Local browser prototype |
 | M22 · Browser Go execution | Run a precompiled Go JSON compactor in a WebAssembly worker on the public demo site. | On the staged site in Chromium, verify valid and invalid JSON, cancellation with input intact, and a fresh rerun. | Fixed Go browser demo |
 | M23 · Browser Go syntax checker | Parse and format one editable Go file using the standard library in a browser worker. | Verify valid and invalid syntax, physical line diagnostics, bounded input, and formatted output. Type checking and execution use the local Go runner. | Static browser demo |
+| M24 · Browser Go type-checking feasibility | Type-check one file with an explicit standard-library subset and embedded compiler metadata. | Resolve supported imports offline, detect type errors in valid syntax, verify bounds and termination/recovery, and compare download size and cold/warm startup with the syntax checker. | [Spike verified locally](../../prototype/browser-go/typecheck/README.md); public integration and phone acceptance pending. |
 
 ## C# runner closeout
 

@@ -5,6 +5,7 @@ TryPane supports several distinct runtime paths. Their builds are intentional co
 | Path | Validation |
 | --- | --- |
 | Public browser Regex, compilation-only C# and Go demos | Required `repository-validation` job builds and tests the staged site, then main can publish Pages. |
+| Browser Go type-checking spike | The same job builds/tests the separate candidate and runs its offline/import, bounds and recovery probe with the existing browser setup. Reports stay in the preview artifact; Pages staging excludes the candidate. |
 | Fixed browser C# execution and editable hosting candidate | `browser-csharp.yml` builds the distinct execution-probe/editable feature modes and verifies their hosting behavior. |
 | Local Docker C# and Go runners | `local-runners.yml` builds the selected image(s), runs the unchanged CLI smoke suites and checks the browser editors. |
 
