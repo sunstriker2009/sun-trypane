@@ -40,13 +40,22 @@ Use the [runner playbook](../operations/RUNNER-PLAYBOOK.md) to plan and verify s
 | M25 · Opt-in Go type-checking pane | Connect the bounded type checker to TryPane and package a standalone static preview. | Verify lazy loading, diagnostics, cancellation with source retained, deadlines, failure recovery, stale results and the exact package on a nested path. Document phone acceptance and rollback. | [Packaged pane delivered](../../prototype/browser-go/typecheck/README.md#pane-preview-candidate); owner accepted the phone trial. |
 | M26 · Hosted Go phone trial | Stage the verified pane on the existing Pages host as a separate opt-in trial and show a local measurement report. | Verify archive/staging parity, nested loading, timings and available transfer sizes, and source-free reports. Record actual phone/Safari acceptance separately. | [Deployed and owner accepted](../operations/GO-PHONE-ACCEPTANCE.md). Transfer and memory measurements remain unknown. |
 
+## JavaScript runner
+
+| Milestone | Deliverable | Exit criteria | State |
+| --- | --- | --- | --- |
+| M27 · Local JavaScript runner | Syntax-check and run one CommonJS console file in Node.js 24 Docker using the shared CLI. | Verify UTF-8 preset stdin/EOF, separate streams, syntax/runtime errors, exit status, input/output bounds, cancellation, real deadline, cleanup and rerun. | [Local CLI prototype](../../prototype/javascript/README.md). Require the shared local-runners CI suite before merge. |
+| M28 · Local JavaScript editor | Connect the existing TryPane loopback editor to the JavaScript runner. | Verify streamed output, diagnostic jumps after non-ASCII source, exact origin, one active run, cancellation with fields retained and fresh rerun in Chromium. | [Local browser prototype](../../prototype/javascript/README.md). Require the shared local-runners Chromium checks before merge. |
+
+Start with the local console use case under the runner playbook. Browser-hosted JavaScript execution is a separate future milestone: prove fixed execution on a dedicated origin and review capabilities/isolation before connecting an editable host. Do not publish the Node runner through Pages or claim Node built-ins are browser APIs.
+
 ## Go phone acceptance and demo listing
 
 The owner accepted the Chrome/iPhone and Safari trial on November 28, 2026. The [acceptance record](../operations/GO-PHONE-ACCEPTANCE.md) distinguishes measured outcomes from unverified download, cache and memory conditions. The checker is listed separately from syntax/formatting, retaining its supported import set and tested URL. Editable Go browser execution remains a separate milestone.
 
 ## C# runner closeout
 
-The local C# CLI and editor, public browser compiler, signed-in fixed-runner bridge, and isolated editable browser rehearsal are complete. The [editable hosting candidate](../../prototype/browser-csharp/runner-host/EDITABLE-PREVIEW.md) is available through GitHub Actions. Live editable execution and phone acceptance are deferred pending a separate credential-free HTTPS runner origin. Go is the next active runner.
+The local C# CLI and editor, public browser compiler, signed-in fixed-runner bridge, and isolated editable browser rehearsal are complete. The [editable hosting candidate](../../prototype/browser-csharp/runner-host/EDITABLE-PREVIEW.md) is available through GitHub Actions. Live editable execution and phone acceptance are deferred pending a separate credential-free HTTPS runner origin. JavaScript is the next active runner.
 
 ## M1 verification
 

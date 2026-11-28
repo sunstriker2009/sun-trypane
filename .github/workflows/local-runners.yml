@@ -7,6 +7,7 @@ on:
       - 'tests/local-runner-scope.test.mjs'
       - 'prototype/csharp/**'
       - 'prototype/go/**'
+      - 'prototype/javascript/**'
       - 'prototype/container-runner.mjs'
       - 'prototype/snippet-limits.mjs'
       - 'prototype/local-editor*'
@@ -21,7 +22,7 @@ on:
         description: Local Docker runner to validate
         type: choice
         default: all
-        options: [all, csharp, go]
+        options: [all, csharp, go, javascript]
 permissions:
   contents: read
 jobs:
@@ -58,6 +59,12 @@ jobs:
       - name: Check the Go runner
         if: steps.scope.outputs.go != 'false'
         run: node --test prototype/go/smoke.mjs
+      - name: Build JavaScript runner image
+        if: steps.scope.outputs.javascript != 'false'
+        run: docker build -t trypane-javascript-prototype:local-v1 prototype/javascript
+      - name: Check JavaScript execution, diagnostics, limits and cleanup
+        if: steps.scope.outputs.javascript != 'false'
+        run: node --test prototype/javascript/smoke.mjs
       - name: Build the shared browser editor once
         run: |
           npm ci
@@ -77,3 +84,6 @@ jobs:
       - name: Check the Go browser editor in Chromium
         if: steps.scope.outputs.go != 'false'
         run: node prototype/go/browser-smoke.mjs
+      - name: Check the JavaScript browser editor in Chromium
+        if: steps.scope.outputs.javascript != 'false'
+        run: node prototype/javascript/browser-smoke.mjs

@@ -5,7 +5,7 @@ Start with the operation the host needs. A built-in operation can go straight to
 | Goal | Start here | Repository example |
 | --- | --- | --- |
 | Run a built-in operation in the browser | Precompile the operation and pass user data to it through a worker. | [C# Regex](../../runtime/README.md), [Go JSON compactor](../../prototype/browser-go/README.md) |
-| Run editable code locally | Compile and run one console file through the local CLI, then add the loopback editor if useful. | [C# local runner](../../prototype/csharp/README.md), [Go local runner](../../prototype/go/README.md) |
+| Run editable code locally | Compile or syntax-check and run one console file through the local CLI, then add the loopback editor if useful. | [C# local runner](../../prototype/csharp/README.md), [Go local runner](../../prototype/go/README.md), [JavaScript local runner](../../prototype/javascript/README.md) |
 | Check editable code in the browser | Build a compiler worker that returns diagnostics without loading its output. | [C# compiler preview](../../prototype/browser-csharp/README.md) |
 | Execute editable code in the browser | Prove fixed execution in isolation, then test the editable worker and pane before preparing a hosting candidate. | [C# execution rehearsal and hosting candidate](../../prototype/browser-csharp/runner-host/EDITABLE-PREVIEW.md) |
 
@@ -55,4 +55,4 @@ For a local editor, reuse the [loopback server](../../prototype/local-editor-ser
 
 ## Local runner CI
 
-The [shared local-runner workflow](../../.github/workflows/local-runners.yml) checks C# and Go with one editor build and browser setup when shared inputs change. Language-only edits stay scoped to that runner. Dispatch it with `language: all`, `csharp` or `go` for manual validation. The two former standalone prototype workflow filenames are retired. See [CI coverage](../CI.md) for the distinct browser/compiler paths retained by this change.
+The [shared local-runner workflow](../../.github/workflows/local-runners.yml) checks C#, Go and JavaScript with one editor build and browser setup when shared inputs change. Language-only edits stay scoped to that runner. Dispatch it with `language: all`, `csharp`, `go` or `javascript` for manual validation. The two former standalone prototype workflow filenames are retired. See [CI coverage](../CI.md) for the distinct browser/compiler paths retained by this change.

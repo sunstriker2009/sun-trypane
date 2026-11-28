@@ -8,7 +8,7 @@ TryPane supports several distinct runtime paths. Their builds are intentional co
 | Browser Go type-checking spike | The same job builds/tests the separate candidate and runs its offline/import, bounds and recovery probe with the existing browser setup. Reports stay in the preview artifact. Pages staging includes only the separate opt-in trial under `previews/go-types/`; the standard demos do not load it. |
 | Opt-in Go type-checking pane | The same job packages the static preview, verifies every staged trial file against the exact archive, and checks its UI and local measurement report on a nested path. Adapter lifecycle tests run in `npm test`; the archive and validation report are included in the existing preview artifact. |
 | Fixed browser C# execution and editable hosting candidate | `browser-csharp.yml` builds the distinct execution-probe/editable feature modes and verifies their hosting behavior. |
-| Local Docker C# and Go runners | `local-runners.yml` builds the selected image(s), runs the unchanged CLI smoke suites and checks the browser editors. |
+| Local Docker C#, Go and JavaScript runners | `local-runners.yml` builds the selected image(s), runs the unchanged CLI smoke suites and checks the browser editors. |
 
 The browser and Docker compiler paths are supported use cases with different execution/isolation models. Neither is retired by the local workflow consolidation.
 
@@ -16,9 +16,9 @@ The browser and Docker compiler paths are supported use cases with different exe
 
 `local-runners.yml` replaces `csharp-prototype.yml` and `go-prototype.yml`. For a PR that affects shared inputs, both languages share one runner, Node/npm setup, TypeScript build and Chromium setup. Each language retains its image tag, Docker build command, CLI assertions and browser-editor smoke script. Each browser script closes its browser/server before the next runs.
 
-A change only under `prototype/csharp/` or `prototype/go/` selects that language. Shared or unfamiliar inputs select both; missing revisions, failed/empty diffs and unexpected unmatched changes also run both. Git rename detection is disabled so old and new paths both influence scope. Dependencies and the selection helper/tests are included in the workflow's triggers. Known Markdown documentation accompanying a language change does not activate the other language.
+A change only under `prototype/csharp/`, `prototype/go/` or `prototype/javascript/` selects that language. Shared or unfamiliar inputs select all three; missing revisions, failed/empty diffs and unexpected unmatched changes also run all three. Git rename detection is disabled so old and new paths both influence scope. Dependencies and the selection helper/tests are included in the workflow's triggers. Known Markdown documentation accompanying a language change does not activate the other language.
 
-PR-only automatic validation is retained; no new main/push run is added. Manual dispatch offers `all`, `csharp` or `go` in the `language` field. Use this form instead of the retired workflow filenames. Shared changes use sequential tests and a 15-minute job timeout instead of two independent eight-minute jobs. Passing runs execute all selected CLI and browser assertions; a failure stops later work.
+PR-only automatic validation is retained; no new main/push run is added. Manual dispatch offers `all`, `csharp`, `go` or `javascript` in the `language` field. Use this form instead of the retired workflow filenames. Shared changes use sequential tests and a 15-minute job timeout instead of two independent eight-minute jobs. Passing runs execute all selected CLI and browser assertions; a failure stops later work.
 
 ## Required checks and validation
 
@@ -29,3 +29,9 @@ Nine selection regression tests cover language-only/mixed inputs, shared or unkn
 For changes shared by both local languages, this removes one runner and one duplicate editor/dependency/browser setup. Language-only changes still build/test that language. Savings depend on runner rounding and execution duration; longer sequential wall time is an expected tradeoff. Do not launch extra manual runs just to measure savings.
 
 To roll back, revert the consolidation PR so both old workflow files return together. Existing runtime/browser test scripts remain available at their original paths.
+
+## JavaScript runner coverage
+
+The Node.js 24 CommonJS CLI/editor joins the existing local workflow, with one image build, CLI smoke suite and Chromium editor check. The original C# and Go commands and shared execution/server code are unchanged. JavaScript-only inputs select only JavaScript; mixed language inputs select their union; shared/unknown inputs and diff failures select all three. The current selector/workflow change must pass all three languages before merge, even though the live required check name remains repository-validation.
+
+JavaScript checks include UTF-8 stdin and EOF, syntax/runtime diagnostics and UTF-16 location jumps, program exit codes, input/output bounds, cancellation, a real execution timeout, cleanup and fresh rerun. No new workflow or automatic main/push Docker run is added. Node execution stays local; the Pages example links to setup instructions. Browser-hosted editable execution remains a separate isolation/deployment milestone.

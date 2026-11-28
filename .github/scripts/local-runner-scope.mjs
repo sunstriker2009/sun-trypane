@@ -3,31 +3,32 @@ import { appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const both = () => ({ csharp: true, go: true });
+const allRunners = () => ({ csharp: true, go: true, javascript: true });
 
 export function selectRunners(paths) {
-  const selected = { csharp: false, go: false };
+  const selected = { csharp: false, go: false, javascript: false };
   for (const path of paths) {
     if (path.startsWith('prototype/csharp/')) selected.csharp = true;
     else if (path.startsWith('prototype/go/')) selected.go = true;
+    else if (path.startsWith('prototype/javascript/')) selected.javascript = true;
     else if (path === 'README.md' || (path.startsWith('docs/') && path.endsWith('.md'))) continue;
-    else return both(); // Shared or unfamiliar inputs receive both runner suites.
+    else return allRunners(); // Shared or unfamiliar inputs receive every runner suite.
   }
-  return selected.csharp || selected.go ? selected : both();
+  return Object.values(selected).some(Boolean) ? selected : allRunners();
 }
 
 export function detectRunners({ event, language = 'all', base = '', head = '' }, diff = changedFiles) {
   if (event === 'workflow_dispatch') {
-    if (!['all', 'csharp', 'go'].includes(language)) throw new Error('Unknown runner selection');
-    return { csharp: language !== 'go', go: language !== 'csharp' };
+    if (!['all', 'csharp', 'go', 'javascript'].includes(language)) throw new Error('Unknown runner selection');
+    return Object.fromEntries(['csharp', 'go', 'javascript'].map(runner => [runner, language === 'all' || language === runner]));
   }
   const valid = sha => /^(?:[a-f\d]{40}|[a-f\d]{64})$/i.test(sha) && !/^0+$/.test(sha);
-  if (!valid(base) || !valid(head)) return both();
+  if (!valid(base) || !valid(head)) return allRunners();
   try {
     return selectRunners(diff(base, head));
   } catch {
-    console.warn('Changed inputs unavailable; checking both local runners.');
-    return both();
+    console.warn('Changed inputs unavailable; checking all local runners.');
+    return allRunners();
   }
 }
 
