@@ -1,8 +1,8 @@
 # Browser Go type-checking spike
 
-**Decision:** feasible for one file and a limited import set. Keep this as a separate, opt-in candidate rather than replacing the public syntax/formatting checker. The added download is material and phone startup/memory acceptance is still unverified. This directory is tested in CI but is not copied to GitHub Pages.
+**Decision:** feasible for one file and a limited import set. Keep a separate, opt-in trial while the default Go checker continues to check syntax and formatting. The added download is material and phone startup/memory acceptance is still unverified. Pages staging includes the exact tested preview under `previews/go-types/`; the usual demos do not load its runtime.
 
-The [pane preview](#pane-preview-candidate) adds real TryPane controls and a downloadable package for acceptance testing. It remains separate from the public demos.
+The [pane preview](#pane-preview-candidate) adds real TryPane controls and a downloadable package for acceptance testing. After this change deploys on main, the [opt-in phone trial](https://sunstriker2009.github.io/sun-trypane/previews/go-types/) is available on the existing Pages host. It is not listed among the standard demos.
 
 ## Scope and mechanism
 
@@ -28,7 +28,7 @@ node prototype/browser-go/typecheck/probe.mjs
 
 Set `TRYPANE_CHROME_PATH` to an existing Chromium executable if needed. The probe serves the exact baseline and candidate assets under `/nested/trypane/` on a temporary loopback server. It checks supported imports, type/API mismatches in syntactically valid code, rejected imports, syntax failures, physical positions, bounds, worker termination/recovery and worker-relative assets. Native tests additionally check unknown package members, UTF-8 byte columns, message length, and Wasm integer width. `npm test` remains the shared TypeScript regression check.
 
-CI runs the native build/tests and browser probe within the existing `repository-validation` job, reusing its Go SDK and browser setup. It adds no workflow or manual dispatch. The existing preview artifact includes `dist/browser-go-typecheck/measurements.json`, `exports.json` and `sdk.txt`; these record that run's SDK, browser, sizes and timings. The public staging script still copies only the existing browser Go demos.
+CI runs the native build/tests and browser probe within the existing `repository-validation` job, reusing its Go SDK and browser setup. It adds no workflow or manual dispatch. The existing preview artifact includes `dist/browser-go-typecheck/measurements.json`, `exports.json` and `sdk.txt`; these record that run's SDK, browser, sizes and timings. The public staging script also extracts the separate trial archive. The browser test compares every packaged file with its staged counterpart before testing it.
 
 ## Local evidence · November 28, 2026
 
@@ -64,9 +64,11 @@ Open `http://127.0.0.1:8000/`. CI uploads `dist/go-typecheck-preview.tar.gz` wit
 
 Local pane validation passed on Chromium 142 at 390 × 844; the shared test suite passed 24 tests. This remains desktop browser evidence. The raw-worker timings above are M24 observations, not measurements of the new pane.
 
-For phone acceptance, serve the extracted bundle over an approved HTTPS static host with `application/wasm` for `.wasm` and JavaScript MIME types for `.js`/`.mjs`. Serve everything from one origin and preserve the directory structure. This worker only checks types, so it does not need a separate execution origin. No deployment is included in this candidate. Roll back a trial by removing its directory; the public syntax checker is independent.
+For phone acceptance, use the opt-in Pages trial once the main deployment succeeds. Pages serves the same archive under `previews/go-types/`, with its directory structure intact. The existing HTTPS host and same-origin worker are sufficient because this operation only checks types. Roll back the trial by reverting the staging change and removing that directory from the next Pages deployment; the default syntax checker is independent.
 
-Record the phone/browser version, source commit, connection, cache conditions, actual compressed transfer and cold/warm click-to-result timings. Check the default type error, change `123` to `"hello"` and rerun, reject an unsupported import, cancel a cold load with source intact and rerun. Record Safari memory behavior or any tab reloads; do not infer a memory cap from successful runs. Phone acceptance and publication remain pending.
+Open **Phone trial and measurements** to copy the local session report after testing. It contains the source commit, Go SDK, browser agent, viewport and up to ten attempts with loading/check/total timings and Wasm ResourceTiming sizes. It excludes source and diagnostics and is not uploaded or persisted. The report does not label runs cold or warm automatically: note the connection and cache conditions separately. Encoded bytes are the browser-reported response body size (compressed when the server uses compression); decoded bytes are the Wasm body size; transfer bytes include response overhead. Zero, hidden or unavailable values become null, so a cached or unreported request is not mistaken for a zero-byte download. These counts exclude the JavaScript runtime. No memory usage or cap is measured.
+
+Record the phone/browser version, source commit, connection and cache conditions. Check the default type error, change `123` to `"hello"` and rerun, reject an unsupported import, cancel a cold load with source intact and rerun. Copy the test report and note Safari memory behavior or any tab reloads. Phone acceptance and integration into the standard demos remain pending.
 
 ## Next exit checks
 

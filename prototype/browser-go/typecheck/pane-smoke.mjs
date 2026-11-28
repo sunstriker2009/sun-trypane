@@ -9,14 +9,22 @@ import { chromium } from 'playwright';
 const directory = await mkdtemp(join(tmpdir(), 'trypane-go-pane-'));
 execFileSync('tar', ['-xzf', 'dist/go-typecheck-preview.tar.gz', '-C', directory]);
 assert.equal((await readFile(join(directory, 'SOURCE-COMMIT.txt'), 'utf8')).trim(), execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
-const prefix = '/nested/trypane/';
+let served = directory;
+if (process.env.TRYPANE_SITE_ROOT) {
+  served = resolve(process.env.TRYPANE_SITE_ROOT, 'previews/go-types');
+  const entries = execFileSync('tar', ['-tzf', 'dist/go-typecheck-preview.tar.gz'], { encoding: 'utf8' }).trim().split('\n');
+  for (const path of entries.filter(path => !path.endsWith('/'))) {
+    assert.deepEqual(await readFile(join(served, path)), await readFile(join(directory, path)), `Pages candidate differs from the tested archive: ${path}`);
+  }
+}
+const prefix = '/nested/trypane/previews/go-types/';
 const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname;
     if (!path.startsWith(prefix)) throw new Error('Unknown path');
     const relative = path.slice(prefix.length) || 'index.html';
-    const file = resolve(directory, relative);
-    if (!file.startsWith(directory + sep)) throw new Error('Unknown path');
+    const file = resolve(served, relative);
+    if (!file.startsWith(served + sep)) throw new Error('Unknown path');
     const data = await readFile(file);
     res.writeHead(200, {
       'Content-Type': file.endsWith('.wasm') ? 'application/wasm' : file.endsWith('.js') || file.endsWith('.mjs') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html',
@@ -77,9 +85,18 @@ try {
   assert.equal(requests.length, count, 'Reject oversize input before loading the worker');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'No horizontal page overflow at 390 px');
   await source.fill(valid); await check.click(); await status.getByText('Type check passed', { exact: true }).waitFor();
+  await page.getByText('Phone trial and measurements', { exact: true }).click();
+  const reportBox = page.getByRole('textbox', { name: 'Local test report' });
+  const localReport = JSON.parse(await reportBox.inputValue());
+  assert.equal(localReport.sourceCommit, execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
+  assert.ok(localReport.observations.length >= 5);
+  const passed = localReport.observations.find(item => item.outcome === 'passed');
+  assert.ok(passed.totalMs >= 0 && passed.loadMs >= 0 && passed.checkMs >= 0);
+  assert.ok(passed.wasm.decodedBytes > 0, 'Record runtime download bytes when ResourceTiming exposes them');
+  assert.ok(!JSON.stringify(localReport).includes(valid), 'Test report excludes source');
   assert.deepEqual(errors, []);
   assert.ok(requests.every(r => r.method === 'GET' && r.url.startsWith(origin + prefix)), 'Source must stay on-device');
-  const report = { browser: await browser.version(), viewport: '390x844', packageSource: (await readFile(join(directory, 'SOURCE-COMMIT.txt'), 'utf8')).trim(), passed: ['exact tarball under nested path', 'lazy load', 'keyboard focus', 'type diagnostics', 'supported/unsupported imports', 'cancel loading preserves source', 'load failure and recovery', 'UTF-8 input limit before loading', 'mobile layout', 'same-origin GET only'] };
+  const report = { browser: await browser.version(), viewport: '390x844', packageSource: (await readFile(join(directory, 'SOURCE-COMMIT.txt'), 'utf8')).trim(), passed: ['exact tarball under nested path', 'lazy load', 'keyboard focus', 'type diagnostics', 'supported/unsupported imports', 'cancel loading preserves source', 'load failure and recovery', 'UTF-8 input limit before loading', 'mobile layout', 'same-origin GET only', 'local timing/byte report', 'report excludes source', ...(process.env.TRYPANE_SITE_ROOT ? ['staged archive parity'] : [])] };
   await writeFile('dist/browser-go-typecheck/pane-validation.json', JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally {

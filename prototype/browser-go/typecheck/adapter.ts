@@ -5,6 +5,12 @@ export interface TypeCheckResult {
   truncated: boolean;
 }
 
+export interface WasmTransfer {
+  encodedBytes: number | null;
+  decodedBytes: number | null;
+  transferBytes: number | null;
+}
+
 interface Session {
   id: number;
   worker: Worker;
@@ -19,6 +25,7 @@ interface Session {
 
 export class GoTypeCheckAdapter implements RunnerAdapter<string, TypeCheckResult> {
   private active?: Session;
+  wasmTransfer: WasmTransfer = { encodedBytes: null, decodedBytes: null, transferBytes: null };
 
   constructor(
     private readonly workerUrl = new URL("../../../../prototype/browser-go/typecheck/worker.mjs", import.meta.url),
@@ -42,6 +49,7 @@ export class GoTypeCheckAdapter implements RunnerAdapter<string, TypeCheckResult
   load(context: RunContext): Promise<void> {
     context.signal.throwIfAborted();
     this.dispose();
+    this.wasmTransfer = { encodedBytes: null, decodedBytes: null, transferBytes: null };
     return new Promise((resolve, reject) => {
       const worker = this.createWorker(this.workerUrl);
       const session: Session = {
@@ -58,6 +66,12 @@ export class GoTypeCheckAdapter implements RunnerAdapter<string, TypeCheckResult
         if (this.active !== session) return;
         if (typeof data?.failure === "string") { this.finish(session, new Error(data.failure)); return; }
         if (data?.ready === true && !session.ready) {
+          const bytes = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 1_000_000_000 ? value : null;
+          this.wasmTransfer = {
+            encodedBytes: bytes(data.wasmTransfer?.encodedBytes),
+            decodedBytes: bytes(data.wasmTransfer?.decodedBytes),
+            transferBytes: bytes(data.wasmTransfer?.transferBytes),
+          };
           session.ready = true;
           clearTimeout(session.timer);
           session.reject = undefined;

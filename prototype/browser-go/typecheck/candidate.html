@@ -12,7 +12,7 @@
   <main>
     <h1>Go type-checking preview</h1>
     <p>Check one Go file. Supported imports: <code>fmt</code>, <code>strings</code>, <code>math</code>, <code>strconv</code>. Other imports are unavailable.</p>
-    <p>The first check downloads about 10 MB. Your source stays in this browser. Checks do not run your program.</p>
+    <p>The runtime is about 10 MB before compression and loads on the first check. Your source stays in this browser. Checks do not run your program.</p>
     <label for="source">Go source</label>
     <textarea id="source" rows="12" maxlength="8192" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">package main
 
@@ -22,6 +22,15 @@ func main() {
     _ = strings.ToUpper(123)
 }</textarea>
     <div id="try-it"></div>
+    <details>
+      <summary>Phone trial and measurements</summary>
+      <p>Run the example, change <code>123</code> to <code>"hello"</code>, and check again. Try Cancel while loading, then rerun. Report your device, connection and whether this was a first or repeat load. Note any tab reloads.</p>
+      <p>The report stays on this page and excludes your source. Byte counts come from the browser; unavailable or cached values are shown as null. No memory limit is measured.</p>
+      <button id="copy-report" type="button">Copy test report</button>
+      <p id="report-status" aria-live="polite"></p>
+      <label for="report">Local test report</label>
+      <textarea id="report" rows="12" readonly></textarea>
+    </details>
   </main>
 </body>
 </html>
