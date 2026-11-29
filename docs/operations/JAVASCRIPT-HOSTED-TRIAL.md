@@ -23,9 +23,11 @@ CI runs `hosted-smoke.mjs` against the actual deployed runtime. Before merge it 
 
 No managed Sites browser preview was available in this session. Local Worker validation covered the response paths, valid Wasm, CSP, missing routes and rejected writes. Actual browser results are tracked through CI and separately from deployment status.
 
-## Phone acceptance
+## Owner acceptance
 
-Open the editor in iPhone Safari and Chrome. Run the default UTF-8 example, edit the source, try a syntax error, cancel an infinite loop and run successfully again. Record device/browser, cache/network conditions, first and repeat experience and any tab reload, termination or memory symptoms. The 16 MiB limit covers QuickJS allocations, not total Wasm/browser memory. Keep source and diagnostics out of reports unless deliberately sharing them. Phone acceptance remains pending.
+The owner accepted the hosted trial with “Looks good, wrap up” after deployment and live Chromium verification. This closes the current JavaScript runner delivery. No device/browser-specific report, cache/network conditions or quantitative phone memory measurements were supplied; do not infer separate Safari and Chrome test results.
+
+For any later device-specific investigation, open the editor in iPhone Safari and Chrome. Run the default UTF-8 example, edit the source, try a syntax error, cancel an infinite loop and run successfully again. Record device/browser, cache/network conditions, first and repeat experience and any tab reload, termination or memory symptoms. The 16 MiB limit covers QuickJS allocations, not total Wasm/browser memory. Keep source and diagnostics out of reports unless deliberately sharing them. Detailed device-specific evidence remains unrecorded.
 
 ## Update and rollback
 
