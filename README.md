@@ -47,6 +47,8 @@ Import `mountTryPane` from the compiled `dist/src/pane.js` module. Pass a host e
 
 For incremental output, set `showOutput: true` and call `context.emit({ kind, text })` with `progress` or `diagnostic`. The pane displays entries in arrival order as plain text, with a limit of 100 entries and 512 UTF-16 code units per entry. Output remains visible after Cancel, and clears on the next Run or Reset. The adapter still returns a final result. Output from a completed, cancelled or disposed run is ignored.
 
+For editable JavaScript, import `createJavaScriptAdapter` from `dist/src/adapters/javascript.js`. The [integration guide](docs/JAVASCRIPT-INTEGRATION.md) covers mounted controls, programmatic runs and approved runner origins.
+
 ## Start a run programmatically
 
 In a browser host, import `RunController` from the compiled `dist/src/runner.js`. Give it an adapter and a state callback. The host can start runs from a keyboard shortcut, another event or application code.

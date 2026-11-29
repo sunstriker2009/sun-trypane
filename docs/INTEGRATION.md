@@ -17,3 +17,5 @@ On Cancel, an active worker terminates. A new Run starts a new worker. A healthy
 Chromium is the verified browser. The CI smoke test covers a mobile viewport. The owner accepted the CodeFolio preview after a manual run and waived formal iPhone Safari acceptance. There is no measured iPhone Safari performance baseline.
 
 TryPane's demo is `demo/regex.html`. Keep an existing host version pinned when upgrading so you can restore it if needed. For CodeFolio, remove `trypane=1` from the URL to return to its usual runner.
+
+For editable JavaScript hosts, use the [JavaScript adapter integration guide](JAVASCRIPT-INTEGRATION.md). Its isolated runtime is separate from the Regex bundle.

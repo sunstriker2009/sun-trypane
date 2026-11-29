@@ -1,5 +1,5 @@
 import { mountTryPane } from "../../../src/pane.js";
-import { createJavaScriptAdapter } from "../bridge.js";
+import { createJavaScriptAdapter } from "../../../src/adapters/javascript.js";
 
 const frame = document.querySelector<HTMLMetaElement>('meta[name="runner-frame"]');
 const source = document.querySelector<HTMLTextAreaElement>("#source");
@@ -32,7 +32,7 @@ example?.addEventListener("change", () => {
 });
 
 const unmount = mountTryPane(target, {
-  adapter: createJavaScriptAdapter(new URL(frame.content), "editable"), showOutput: true,
+  adapter: createJavaScriptAdapter(new URL(frame.content)), showOutput: true,
   readInput: () => ({ source: code.value, stdin: input.value }),
   describeResult: result => result.exitCode === 0 ? "Run complete" : "Run failed. See diagnostics.",
   renderResult(result, element) {
