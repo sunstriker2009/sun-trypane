@@ -4,13 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="runner-frame" content="__RUNNER_FRAME__">
-  <title>Editable JavaScript rehearsal</title>
+  <title>JavaScript runner</title>
   <link rel="stylesheet" href="./demo.css">
   <script type="module" src="./dist/prototype/browser-javascript/editable/editor.js"></script>
 </head>
 <body><main>
-  <h1>Editable JavaScript rehearsal</h1>
+  <h1>JavaScript runner</h1>
   <p>Run one synchronous script in QuickJS. Use console.log, console.error, readLine and readAll. Browser APIs, Node modules and asynchronous jobs are unavailable.</p>
+  <label for="example">Example</label>
+  <select style="font: inherit; max-width: 100%; min-height: 2.75rem" id="example" aria-describedby="example-help">
+    <option value="greeting">Greeting and output streams</option>
+    <option value="total">Total numbers from input</option>
+    <option value="json">Summarize JSON data</option>
+    <option value="error">Validate input and report an error</option>
+  </select>
+  <p id="example-help">Choosing an example replaces source and preset input. Select Run when ready.</p>
   <label for="source">JavaScript source</label>
   <textarea id="source" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off">console.log('Hello, ' + readLine());
 console.error('Done');</textarea>

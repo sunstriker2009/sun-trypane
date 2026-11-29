@@ -60,9 +60,27 @@ try {
   await page.getByRole('button',{name:'Cancel',exact:true}).click();await status.getByText('Cancelled',{exact:true}).waitFor();await cleanup();
   await execute('console.log("Recovered");');
   assert.equal(await result.locator('[data-stream="stdout"]').textContent(),'Recovered\n');
+  const example = page.getByLabel('Example', { exact: true });
+  for (const [value, stdout, exit] of [
+    ['greeting', 'Hello, élan 東京\n', 0],
+    ['total', 'Total: 42\n', 0],
+    ['json', 'Amina, Noah, 東京\nPeople: 3\n', 0],
+    ['error', '', 1],
+  ]) {
+    await example.selectOption(value);
+    assert.equal(active.size, 0, 'Selecting an example does not execute it');
+    assert.equal(page.frames().length, 1);
+    await execute(await source.inputValue(), exit);
+    assert.equal(await result.locator('[data-stream="stdout"]').textContent(), stdout);
+    if (value === 'greeting') assert.equal(await result.locator('[data-stream="stderr"]').textContent(), 'Done\n');
+    if (value === 'error') assert.match(await result.textContent(), /Age must be a non-negative integer/);
+  }
+  await stdin.fill('32');
+  await execute(await source.inputValue());
+  assert.equal(await result.locator('[data-stream="stdout"]').textContent(), 'Age: 32\n');
   assert.deepEqual(errors,[]);
   assert(requests.every(url=>url.startsWith(base)||url.startsWith(runner+'/')), 'No other runtime requests');
   const version=await (await context.request.get(runner+'/version.json')).json();
-  const report={runtimeSource:version.sourceCommit,editor:process.env.TRYPANE_JS_HOST_ROOT?'staged at intended origin':'live Pages',runner,firstMs,viewport:{width:430,height:775},checks:'headers, anonymous runtime, UTF-8 streams, syntax, absent host APIs, memory/CPU/output limits, cancellation, recovery, cleanup'};
+  const report={runtimeSource:version.sourceCommit,editor:process.env.TRYPANE_JS_HOST_ROOT?'staged at intended origin':'live Pages',runner,firstMs,viewport:{width:430,height:775},checks:'selectable greeting/total/JSON/error examples and edited-input recovery, headers, anonymous runtime, UTF-8 streams, syntax, absent host APIs, memory/CPU/output limits, cancellation, recovery, cleanup'};
   await writeFile('dist/javascript-hosted-report.json',JSON.stringify(report,null,2)+'\n');console.log(report);
 } finally { await browser.close(); }
