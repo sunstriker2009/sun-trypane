@@ -9,6 +9,7 @@ TryPane supports several distinct runtime paths. Their builds are intentional co
 | Opt-in Go type-checking pane | The same job packages the static preview, verifies every staged trial file against the exact archive, and checks its UI and local measurement report on a nested path. Adapter lifecycle tests run in `npm test`; the archive and validation report are included in the existing preview artifact. |
 | Fixed browser C# execution and editable hosting candidate | `browser-csharp.yml` builds the distinct execution-probe/editable feature modes and verifies their hosting behavior. |
 | Fixed browser JavaScript execution | The existing required job stages the separate proof and runs its two-origin Chromium suite, retaining the staged files and report in the preview artifact. No Pages route or additional workflow is created. |
+| Editable browser JavaScript rehearsal | The same required job builds the pinned QuickJS worker, packages separate host/runner trees and extracts/tests that exact archive. Guest limit/capability tests run in the core suite, with a 30-second process watchdog around npm test. Dependencies also trigger all three local Docker runners. No JavaScript execution route is added to Pages. |
 | Local Docker C#, Go and JavaScript runners | `local-runners.yml` builds the selected image(s), runs the unchanged CLI smoke suites and checks the browser editors. |
 
 The browser and Docker compiler paths are supported use cases with different execution/isolation models. Neither is retired by the local workflow consolidation.

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="runner-frame" content="__RUNNER_FRAME__">
+  <title>Editable JavaScript rehearsal</title>
+  <link rel="stylesheet" href="./demo.css">
+  <script type="module" src="./dist/prototype/browser-javascript/editable/editor.js"></script>
+</head>
+<body><main>
+  <h1>Editable JavaScript rehearsal</h1>
+  <p>Run one synchronous script in QuickJS. Use console.log, console.error, readLine and readAll. Browser APIs, Node modules and asynchronous jobs are unavailable.</p>
+  <label for="source">JavaScript source</label>
+  <textarea id="source" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off">console.log('Hello, ' + readLine());
+console.error('Done');</textarea>
+  <label for="stdin">Preset input</label>
+  <textarea id="stdin" rows="3" spellcheck="false">élan 東京</textarea>
+  <div id="try-it"></div>
+</main></body>
+</html>

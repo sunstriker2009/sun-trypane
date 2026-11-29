@@ -31,7 +31,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: timeout 30s npm test
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -53,6 +53,10 @@ jobs:
         run: bash prototype/browser-go/typecheck/package.sh
       - name: Stage the public demo site
         run: bash tools-stage-site.sh "$RUNNER_TEMP/trypane-pages" "$RUNNER_TEMP/trypane-compiler"
+      - name: Build and package the editable JavaScript rehearsal
+        run: |
+          node prototype/browser-javascript/editable/build.mjs
+          bash prototype/browser-javascript/editable/stage.sh dist/javascript-editable-candidate
       - name: Stage the fixed JavaScript execution proof
         run: bash prototype/browser-javascript/stage.sh dist/javascript-proof
       - name: Check the public demos in Chromium
@@ -67,12 +71,14 @@ jobs:
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-go/typecheck/probe.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-go/typecheck/pane-smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/smoke.mjs
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/editable/smoke.mjs
           else
             npx playwright install chromium --with-deps
             node tests/browser/regex-smoke.mjs
             node prototype/browser-go/typecheck/probe.mjs
             node prototype/browser-go/typecheck/pane-smoke.mjs
             node prototype/browser-javascript/smoke.mjs
+            node prototype/browser-javascript/editable/smoke.mjs
           fi
       - uses: actions/upload-artifact@v4
         with:
