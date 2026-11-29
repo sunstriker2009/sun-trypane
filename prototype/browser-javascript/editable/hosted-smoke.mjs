@@ -23,7 +23,9 @@ try {
   for (const path of ['/frame.html', '/frame.mjs', '/worker.mjs', '/quickjs.wasm']) {
     const r = await context.request.get(runner + path);
     assert.equal(r.status(), 200, path);
-    assert.equal(createHash('sha256').update(await r.body()).digest('hex'),inventory.assets[path.slice(1)],path+' deployed hash');
+    const digest=createHash('sha256').update(await r.body()).digest('hex');
+    if(digest!==inventory.assets[path.slice(1)] && path==='/frame.html') console.error('Unexpected public frame response:', await r.text());
+    assert.equal(digest,inventory.assets[path.slice(1)],path+' deployed hash');
     assert.equal(r.headers()['x-content-type-options'], 'nosniff');
     assert.match(r.headers()['content-security-policy'], /frame-ancestors https:\/\/sunstriker2009.github.io/);
     if (path === '/worker.mjs') assert.match(r.headers()['content-security-policy'], /script-src 'self' 'wasm-unsafe-eval'.*connect-src 'self'.*worker-src 'none'/);
