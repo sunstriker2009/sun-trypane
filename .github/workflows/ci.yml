@@ -7,7 +7,42 @@ on:
 permissions:
   contents: read
 jobs:
+  javascript-hosted-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Stage the JavaScript candidate editor
+        run: |
+          npm run build
+          node prototype/browser-javascript/editable/build.mjs
+          bash prototype/browser-javascript/editable/stage.sh dist/javascript-editable-candidate
+          mkdir -p "$RUNNER_TEMP/trypane-js-pages"
+          bash prototype/browser-javascript/editable/stage-public.sh "$RUNNER_TEMP/trypane-js-pages"
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Verify the candidate with the live Sites runtime
+        env:
+          TRYPANE_JS_HOST_ROOT: ${{ runner.temp }}/trypane-js-pages/previews/javascript
+        run: |
+          if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/editable/hosted-smoke.mjs
+          else
+            npx playwright install chromium --with-deps
+            node prototype/browser-javascript/editable/hosted-smoke.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: javascript-hosted-candidate-report
+          path: dist/javascript-hosted-report.json
+          if-no-files-found: error
+
   repository-validation:
+    needs: javascript-hosted-candidate
     outputs:
       pages-source: ${{ steps.pages.outputs.source }}
     name: repository-validation
@@ -57,6 +92,8 @@ jobs:
         run: |
           node prototype/browser-javascript/editable/build.mjs
           bash prototype/browser-javascript/editable/stage.sh dist/javascript-editable-candidate
+      - name: Stage the public JavaScript editor
+        run: bash prototype/browser-javascript/editable/stage-public.sh "${{ runner.temp }}/trypane-pages"
       - name: Stage the fixed JavaScript execution proof
         run: bash prototype/browser-javascript/stage.sh dist/javascript-proof
       - name: Check the public demos in Chromium
@@ -120,3 +157,30 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  verify-hosted-javascript:
+    needs: deploy-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Verify the live Pages editor and Sites runtime
+        run: |
+          mkdir -p dist
+          if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/editable/hosted-smoke.mjs
+          else
+            npx playwright install chromium --with-deps
+            node prototype/browser-javascript/editable/hosted-smoke.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: javascript-live-report
+          path: dist/javascript-hosted-report.json
+          if-no-files-found: error
