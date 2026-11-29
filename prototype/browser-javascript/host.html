@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="runner-frame" content="__RUNNER_FRAME__">
+  <title>JavaScript fixed execution proof</title>
+  <link rel="stylesheet" href="./demo.css">
+  <script type="module" src="./dist/prototype/browser-javascript/host.js"></script>
+</head>
+<body><main>
+  <h1>JavaScript fixed execution proof</h1>
+  <p>CI-only fixed cases. This proof accepts input text, not JavaScript source.</p>
+  <label for="probe">Fixed case</label>
+  <select id="probe">
+    <option value="console">Console and preset input</option>
+    <option value="error">Runtime error</option>
+    <option value="timeout">Deadline</option>
+    <option value="cancel">Cancel long run</option>
+    <option value="output">Output bound</option>
+    <option value="boundary">Origin and capabilities</option>
+  </select>
+  <label for="stdin">Preset input</label>
+  <textarea id="stdin" rows="3" spellcheck="false">élan 東京</textarea>
+  <div id="try-it"></div>
+</main></body>
+</html>
