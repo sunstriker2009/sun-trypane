@@ -36,6 +36,7 @@ try {
   page.on('request', r => {requests.push(r.url()); if(r.url().startsWith(runner)) assert(!r.headers().cookie?.includes('trypane-app-auth-marker'));});
   page.on('worker', w => {active.add(w);w.on('close',()=>active.delete(w));});
   await page.goto(base);
+  await page.evaluate(() => localStorage.setItem('trypane-app-marker', 'private-marker'));
   const source=page.getByLabel('JavaScript source'), stdin=page.getByLabel('Preset input');
   const run=page.getByRole('button',{name:'Run',exact:true}), status=page.getByRole('status'), result=page.locator('.try-pane__result');
   const cleanup=async()=>{await assert.doesNotReject(async()=>{for(let i=0;i<100&&active.size;i++) await new Promise(r=>setTimeout(r,50));assert.equal(active.size,0);assert.equal(page.frames().length,1);});};
