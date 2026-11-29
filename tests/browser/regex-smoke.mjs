@@ -66,6 +66,7 @@ try {
     await page.goBack();
     assert.equal(await page.getByRole('link', { name: 'Live batch output' }).getAttribute('href'), 'demo/batch.html');
     assert.equal(await page.getByRole('link', { name: 'C# compiler preview' }).getAttribute('href'), 'demo/csharp-check.html');
+    assert.equal(await page.getByRole('link', { name: 'JavaScript runner', exact: true }).getAttribute('href'), 'previews/javascript/');
   }
   await page.goto(url);
 
