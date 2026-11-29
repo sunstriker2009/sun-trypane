@@ -57,6 +57,8 @@ jobs:
         run: |
           node prototype/browser-javascript/editable/build.mjs
           bash prototype/browser-javascript/editable/stage.sh dist/javascript-editable-candidate
+      - name: Stage the public JavaScript editor
+        run: bash prototype/browser-javascript/editable/stage-public.sh "${{ runner.temp }}/trypane-pages"
       - name: Stage the fixed JavaScript execution proof
         run: bash prototype/browser-javascript/stage.sh dist/javascript-proof
       - name: Check the public demos in Chromium
@@ -72,6 +74,7 @@ jobs:
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-go/typecheck/pane-smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/editable/smoke.mjs
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) TRYPANE_JS_HOST_ROOT="${{ runner.temp }}/trypane-pages/previews/javascript" node prototype/browser-javascript/editable/hosted-smoke.mjs
           else
             npx playwright install chromium --with-deps
             node tests/browser/regex-smoke.mjs
@@ -79,6 +82,7 @@ jobs:
             node prototype/browser-go/typecheck/pane-smoke.mjs
             node prototype/browser-javascript/smoke.mjs
             node prototype/browser-javascript/editable/smoke.mjs
+            TRYPANE_JS_HOST_ROOT="${{ runner.temp }}/trypane-pages/previews/javascript" node prototype/browser-javascript/editable/hosted-smoke.mjs
           fi
       - uses: actions/upload-artifact@v4
         with:
