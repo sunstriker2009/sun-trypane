@@ -27,6 +27,7 @@ try {
     if(digest!==inventory.assets[path.slice(1)] && path==='/frame.html') console.error('Unexpected public frame response:', await r.text());
     assert.equal(digest,inventory.assets[path.slice(1)],path+' deployed hash');
     assert.equal(r.headers()['x-content-type-options'], 'nosniff');
+    assert.match(r.headers()['cache-control'], /no-transform/);
     assert.match(r.headers()['content-security-policy'], /frame-ancestors https:\/\/sunstriker2009.github.io/);
     if (path === '/worker.mjs') assert.match(r.headers()['content-security-policy'], /script-src 'self' 'wasm-unsafe-eval'.*connect-src 'self'.*worker-src 'none'/);
     if (path === '/quickjs.wasm') { assert.equal(r.headers()['content-type'], 'application/wasm'); assert(WebAssembly.validate(await r.body())); }

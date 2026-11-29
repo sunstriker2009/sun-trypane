@@ -23,7 +23,7 @@ export default {
     const path = new URL(request.url).pathname;
     const worker = path === '/worker.mjs';
     const headers = {
-      'Cache-Control': 'no-store',
+      'Cache-Control': 'no-store, no-transform',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',

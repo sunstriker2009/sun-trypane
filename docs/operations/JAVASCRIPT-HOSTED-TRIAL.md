@@ -9,13 +9,13 @@ The user approved a public ChatGPT Sites runtime and connection to the Pages edi
 | Permitted parent | `https://sunstriker2009.github.io` |
 | Runtime source | `b1ccb43ba065836c30fa941e451dd90a49012823` (#48) |
 | Sites project | `appgprj_6b0b9cb5edb48191972596c147c4b5eb` |
-| Sites source | `01a2d1cce37d9dc0aec7c4cb5530c9634b90785a` |
-| Sites version | `appgprj_6b0b9cb5edb48191972596c147c4b5eb~appgver_ca4e5941cf348191a567991a2f3b166c` |
-| Deployment | `appgdep_6b0b9d6aca288191bd3b164f70073901` |
+| Sites source | `6086b1de81e5ed94dc3fe6c8ef43a8a5979a6256` |
+| Sites version | `appgprj_6b0b9cb5edb48191972596c147c4b5eb~appgver_e2f7c71899508191892ca5839c457a66` |
+| Deployment | `appgdep_6b0b9fe300a4819195eac6bf8deeaaa2` |
 
 ## Deployment evidence
 
-Anonymous HTTPS requests returned the frame and bundled worker without a sign-in redirect. The deployed frame and worker preserve their distinct CSPs, `no-store`, and `nosniff`. The platform adds a Cloudflare `__cf_bm` bot-management cookie scoped to `chatgpt.site`. This is not a cookie-free host: it requires no application credentials and cannot receive the editor's `github.io` cookies. Wasm fetch explicitly omits credentials. No site bypass token is used by the editor or tests.
+Anonymous HTTPS requests returned the frame and bundled worker without a sign-in redirect. The deployed frame and worker preserve their distinct CSPs, `no-store, no-transform`, and `nosniff`. Initial hosted CI detected Cloudflare JavaScript Detection injection in HTML. The second deployment adds `no-transform` to prevent that platform transformation, per [Cloudflare documentation](https://developers.cloudflare.com/cache/concepts/cache-control/#javascript-detections); the strict CSP and exact asset-hash checks remain. The platform adds a Cloudflare `__cf_bm` bot-management cookie scoped to `chatgpt.site`. This is not a cookie-free host: it requires no application credentials and cannot receive the editor's `github.io` cookies. Wasm fetch explicitly omits credentials. No site bypass token is used by the editor or tests.
 
 `sites-worker.mjs` generates a dependency-free Worker module from the exact staged candidate. It embeds the reviewed assets and a `/version.json` source/hash inventory; GET and HEAD are accepted, write methods return 405. MIME types and CSP are generated for each route. No static asset fallback is configured. The Sites checkout contains only generated public assets and hosting setup; this GitHub repository remains the source of runner behavior.
 
@@ -37,4 +37,4 @@ node prototype/browser-javascript/editable/sites-worker.mjs dist/javascript-edit
 
 Build/validate the Site, push its source and deploy the matching archive through Sites. Check anonymous responses, `/version.json`, headers and hosted browser results before updating this record. Keep the parent origin pinned and do not put runtime assets under Pages.
 
-To disable the trial, remove `stage-public.sh` from CI and deploy Pages, then unpublish the dedicated runner. To restore, deploy the recorded saved Sites version and the matching editor source. Other languages and the local Node runner remain independent.
+To disable the trial, remove the JavaScript staging and hosted-check steps/jobs from CI and deploy Pages, then unpublish the dedicated runner. To restore, deploy the recorded saved Sites version and the matching editor source. Other languages and the local Node runner remain independent.
