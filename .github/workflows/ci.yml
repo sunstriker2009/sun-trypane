@@ -43,6 +43,7 @@ jobs:
 
   repository-validation:
     needs: javascript-hosted-candidate
+    if: ${{ always() }}
     outputs:
       pages-source: ${{ steps.pages.outputs.source }}
     name: repository-validation
@@ -51,6 +52,11 @@ jobs:
       contents: read
       pages: read
     steps:
+      - name: Require the hosted candidate to pass
+        if: needs.javascript-hosted-candidate.result != 'success'
+        run: |
+          echo 'Hosted JavaScript validation did not pass.'
+          exit 1
       - uses: actions/checkout@v4
       - name: Validate repository foundation
         shell: bash
