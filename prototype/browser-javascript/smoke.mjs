@@ -1,57 +1,14 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
+import { createProofServers } from './proof-server.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
 const root = resolve(process.env.TRYPANE_JS_PROOF_ROOT || 'dist/javascript-proof');
-const hostHtml = await readFile(resolve(root, 'host/index.html'), 'utf8');
-const frameHtml = await readFile(resolve(root, 'runner/frame.html'), 'utf8');
-let frameUrl, appOrigin, networkRequests = 0, workerRequests = 0;
-const runnerCookies = [];
-const prefix = '/nested/proof/';
-async function listen(host, handler, hostname = host) {
-  const server = createServer(handler);
-  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, host, resolve); });
-  return { server, origin: `http://${hostname}:${server.address().port}` };
-}
-const hostAssets = new Map([
-  ['demo.css', 'text/css'],
-  ['dist/prototype/browser-javascript/host.js', 'text/javascript'],
-  ['dist/src/pane.js', 'text/javascript'], ['dist/src/runner.js', 'text/javascript'],
-]);
-const app = await listen('127.0.0.1', async (req, res) => {
-  try {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (req.url === '/boundary-probe') { networkRequests++; res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }).end('marker'); return; }
-    if (req.url === '/sibling') { res.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html><title>Sibling</title>'); return; }
-    if (req.method !== 'GET' || !req.url.startsWith(prefix)) { res.writeHead(404).end(); return; }
-    const path = req.url.slice(prefix.length);
-    if (!path) { res.writeHead(200, { 'Content-Type': 'text/html' }).end(hostHtml.replace('__RUNNER_FRAME__', frameUrl)); return; }
-    if (!hostAssets.has(path)) { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'Content-Type': hostAssets.get(path) }).end(await readFile(resolve(root, 'host', path)));
-  } catch { res.writeHead(500).end(); }
-});
-appOrigin = app.origin;
-const runnerAssets = new Set(['frame.html', 'frame.mjs', 'worker.mjs']);
-const runner = await listen('127.0.0.1', async (req, res) => {
-  try {
-    runnerCookies.push(req.headers.cookie || '');
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    const path = req.url.startsWith(prefix) ? req.url.slice(prefix.length) : '';
-    const worker = path === 'worker.mjs';
-    if (worker) workerRequests++;
-    res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'self'; connect-src 'none'; worker-src ${worker ? "'none'" : "'self'"}; frame-ancestors ${appOrigin}; base-uri 'none'; form-action 'none'`);
-    if (req.method !== 'GET') { res.writeHead(405).end(); return; }
-    if (path === 'network-probe') { networkRequests++; res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }).end('marker'); return; }
-    if (!runnerAssets.has(path)) { res.writeHead(404).end(); return; }
-    const content = path === 'frame.html' ? frameHtml.replace('__APP_ORIGIN__', appOrigin) : await readFile(resolve(root, 'runner', path));
-    res.writeHead(200, { 'Content-Type': path.endsWith('.html') ? 'text/html' : 'text/javascript' }).end(content);
-  } catch { res.writeHead(500).end(); }
-}, 'localhost');
-frameUrl = runner.origin + prefix + 'frame.html';
+const servers = await createProofServers(root);
+const { app, runner, frameUrl, prefix } = servers;
+const appOrigin = app.origin;
 const browser = await chromium.launch({
   ...(process.env.TRYPANE_CHROME_PATH ? { executablePath: process.env.TRYPANE_CHROME_PATH } : {}), args: ['--no-sandbox'],
 });
@@ -99,12 +56,12 @@ try {
   assert.equal(await result.locator('[data-stream="stderr"]').textContent(), 'Fixed stderr\n');
   await execute('error', 'Probe returned an error');
   assert.match(await result.textContent(), /Fixed JavaScript error/);
-  const beforeBoundary = workerRequests;
+  const beforeBoundary = servers.workerRequests();
   await execute('boundary', 'Probe complete');
-  assert.equal(workerRequests, beforeBoundary + 1, 'A forbidden nested worker must not fetch its script');
+  assert.equal(servers.workerRequests(), beforeBoundary + 1, 'A forbidden nested worker must not fetch its script');
   assert.match(await result.textContent(), /checks passed/);
-  assert.equal(networkRequests, 0, 'CSP must prevent requests, not just CORS response access');
-  assert.ok(runnerCookies.every(value => !value), 'App cookies must not reach the runner origin');
+  assert.equal(servers.networkRequests(), 0, 'CSP must prevent requests, not just CORS response access');
+  assert.ok(servers.runnerCookies.every(value => !value), 'App cookies must not reach the runner origin');
   await execute('output', 'Probe returned an error');
   const output = await result.locator('[data-stream="stdout"]').textContent();
   assert.ok(Buffer.byteLength(output) <= 16384 && Buffer.byteLength(output) > 15000);
@@ -187,5 +144,5 @@ try {
   console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
-  await Promise.all([app, runner].map(({ server }) => new Promise(resolve => server.close(resolve))));
+  await servers.close();
 }
