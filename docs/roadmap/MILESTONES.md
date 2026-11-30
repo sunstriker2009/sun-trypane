@@ -1,12 +1,51 @@
 # TryPane milestones
 
-**Status** · M0 through M4 are complete. The first release is available as [TryPane 0.1.0](https://github.com/sunstriker2009/sun-trypane/releases/tag/v0.1.0). The owner accepted the manual CodeFolio preview and waived formal iPhone Safari acceptance.
+**Product goal** · Ship TryPane as a standalone npm package library of reusable components for bounded, single-file script execution across multiple languages. Any compatible application is a valid host. CodeFolio, Workbench and Playground are intended family consumers, not required dependencies or the boundary of the product.
 
-**Tweak. Test. Repeat.** TryPane is an embeddable **Try It** pane for running a built-in operation or editor-supplied code and inspecting the result alongside the input. The host supplies the input and available runners and owns theme, persistence, and execution permissions. TryPane owns the run controls, status, and result display. A runner adapter owns runtime loading, execution, and cancellation.
+**Current delivery** · M0 through M4 delivered the [v0.1.0 Regex bundle](https://github.com/sunstriker2009/sun-trypane/releases/tag/v0.1.0), not the completed general execution library. The repository package remains private; npm publication and the general execution release are planned. The historical CodeFolio preview acceptance and iPhone Safari waiver apply to that preview only.
 
-Build the TryPane component and runner adapter in this repository, using [CodeFolio’s Try It experience](https://github.com/sunstriker2009/sun-codefolio/blob/main/docs/ROADMAP.md) as the starting point. The first real adapter runs CodeFolio’s precompiled C# Regex operation in a browser worker. Reuse the existing Regex implementation where practical so the first integration can check behavior against the current CodeFolio page.
+**Tweak. Test. Repeat.** Hosts own their editors, input, theme, persistence and execution permissions. TryPane provides a programmatic execution API and optional pane controls, status and result display. Adapters own runtime loading, execution and cancellation. The library must work without a SUN host or SUN-hosted runtime service; runtime assets and any required isolated origin must be configurable and documented.
 
-## Delivery sequence
+The initial C# Regex implementation reused CodeFolio source. This records provenance and an integration example, not a dependency direction for the product. Fixed operations and compilation-only tools are supporting capabilities; each language's general execution milestone must prove editable source execution separately.
+
+## Revised roadmap — standalone execution library
+
+This sequence governs future work. M0–M37 below remain the implementation and acceptance record; their IDs and evidence are retained. New milestones continue at M38. Planned entries are not claims of implemented or published support.
+
+### Capability baseline
+
+| Language / engine | Browser today | Local today | Remaining general execution work |
+| --- | --- | --- | --- |
+| JavaScript | Accepted editable synchronous QuickJS trial and reusable source adapter. | Single-file Node.js console prototype. | Stabilize the public contract, package the adapter/runtime and prove independent host consumption. Browser capabilities differ from Node.js. |
+| C# | Regex and compile-only previews; editable execution verified in CI with a hosting candidate. Live editable execution remains pending. | Single-file console CLI and editor prototypes. | Complete independent runtime hosting/configuration, live editable verification and reusable adapter packaging. |
+| Go | Fixed JSON operation, syntax/formatting and bounded type checking. Phone acceptance covers the checker. | Single-file console CLI and editor prototypes. | Prove editable browser compilation and execution feasibility; retain a documented local path if browser feasibility is unresolved. |
+| Python | Fixed Regex operation through Pyodide. | No general Python runner delivered in this milestone record. | Implement and verify bounded editable single-file execution; Pyodide's broader capabilities alone do not satisfy this milestone. |
+| PCRE2 | Fixed Regex matching and validation. | Not a general language runner in this plan. | Retain as a specialized engine adapter; no general script execution claim. |
+
+### Delivery milestones
+
+| Milestone | Deliverable | Exit criteria | State / dependencies |
+| --- | --- | --- | --- |
+| M38 · Standalone product scope | Establish general single-file execution, public npm distribution and independent consumers as the product scope. | README, roadmap and runner playbook agree; historical evidence and current limitations remain explicit. | Documented in this revision. |
+| M39 · Public execution contract | Specify a typed, host-independent script execution API alongside the optional pane. Describe source/language, preset stdin, output, diagnostics, completion and lifecycle; advertise per-runner capabilities. | A host can run editable source without the pane. Cancellation, timeout, stale output, disposal, errors and unsupported features have defined behavior. Distinguish compilation-only tools and fixed operations from execution. Review compatibility with existing adapters before changing public contracts. | Planned; follows M38. |
+| M40 · Runtime distribution contract | Define versioned, independently provisioned worker/Wasm/compiler assets, lazy loading and configurable asset URLs or isolated runner origins. | A clean consumer can provision required assets without fetching them from a family product. Specify pins, licenses, MIME/CSP/origin requirements, caching, failure recovery, limits and upgrade/rollback. Unused language runtimes are not downloaded. Exact package names and asset packaging remain to be decided. | Planned; follows M39; informs M41–M45. |
+| M41 · npm package candidate | Prepare public exports, TypeScript declarations, optional UI/styles and adapter entry points, package metadata and consumer documentation. | Inspect an npm pack archive and install it into a clean application outside this repository. Verify headless and pane integration, declared files/exports, runtime resolution and one real editable JavaScript run. No source-tree imports, SUN credentials or family-product services required. The package layout must permit selecting runners without bundling all runtimes. | Planned; depends on M39–M40. Registry publication is separate. |
+| M42 · General JavaScript library runner | Productize the accepted QuickJS editable runner under the public API. | Execute varied user-edited single-file scripts beyond Regex, with documented supported syntax/APIs, preset input, output/diagnostics, enforceable limits, cancellation and clean rerun. Verify both headless and pane use from the package candidate; document differences from the local Node.js runner. | Planned productization; existing M27–M33 evidence remains valid within its recorded scope. |
+| M43 · General C# library runner | Productize single-file C# execution and close the browser hosting gap. | Verify the local path through the shared execution contract. For browser support, provision a compatible credential-free isolated HTTPS origin, execute edited source in a real hosted integration, verify limits/recovery and record browser/device acceptance separately from CI. Package runtime/compiler assets and adapter without a CodeFolio dependency. | Planned; builds on M6–M19 and M39–M41. Deployment remains subject to existing approval rules. |
+| M44 · General Python library runner | Add an editable single-file Python execution adapter using a pinned runtime. | Execute varied scripts beyond re; document standard-library/package availability and allowed capabilities. Verify preset input, output/errors, runtime/input/output bounds, memory-limit scope, cancellation, cleanup and rerun from a clean package consumer. Review the execution boundary before hosting arbitrary editable source. | Planned; M34–M35 provide Regex evidence only. |
+| M45 · General Go library runner | Expose the local single-file runner through the common contract and investigate editable browser execution. | Local execution passes shared contract checks. Browser feasibility must demonstrate real compilation and execution of changed source, supported imports, download/startup costs and bounded recovery. Record a supported path or explicit blocker; fixed operations and type checking cannot count as general execution. | Planned; builds on M20–M26. Browser feasibility remains unknown. |
+| M46 · Independent consumer acceptance | Prove the library can be integrated outside SUN with documented setup. | A minimal non-SUN application installs the packed candidate, uses the API and pane, configures runtime assets/origins and runs examples beyond Regex. Verify each runner claimed for the release, supported browsers, cold/warm loading, failure recovery and teardown. Family-product trials are additional evidence, not a prerequisite for external adoption. | Planned; depends on the package and each runner claimed for release. |
+| M47 · First npm library release | Publish the validated execution library with a capability matrix, SemVer/changelog, license notices and migration guide from source-pinned bundles. | Confirm package name/ownership and release configuration, satisfy required review/CI, and obtain approval for registry publishing/release automation under SUN policy. Verify installation from the registry and published runtime assets. State exactly which language/environment combinations ship; retain unresolved languages as planned or blocked. | Planned; requires M41, M42 and M46 at minimum. C#/Python/Go release claims require their respective milestones. |
+
+### Priorities and boundaries
+
+Start with the public API and runtime distribution contract, then prove the npm candidate with the existing JavaScript execution path. Expand general C#, Python and Go support against the same contract. Language milestones may progress independently after the contract is established; no language is marked generally executable because its runtime can perform a fixed operation.
+
+The initial library targets bounded, single-file scripts with documented APIs and optional preset stdin. Multiple-file projects, arbitrary dependency installation, unrestricted networking/filesystem access, interactive stdin and full IDE/debugger functionality are outside the initial release scope. They may be evaluated later without delaying the standalone library goal. Memory claims must distinguish VM/Wasm limits from total browser memory.
+
+This documentation revision does not publish to npm, deploy runtimes or resume paused recurring development.
+
+## Existing implementation milestones
 
 Use the [runner playbook](../operations/RUNNER-PLAYBOOK.md) to plan and verify support for a new language or runtime.
 
@@ -76,7 +115,7 @@ The owner accepted the Chrome/iPhone and Safari trial on November 28, 2026. The 
 
 ## C# runner closeout
 
-The local C# CLI and editor, public browser compiler, signed-in fixed-runner bridge, and isolated editable browser rehearsal are complete. The [editable hosting candidate](../../prototype/browser-csharp/runner-host/EDITABLE-PREVIEW.md) is available through GitHub Actions. Live editable execution and phone acceptance are deferred pending a separate credential-free HTTPS runner origin. JavaScript is the next active runner.
+The local C# CLI and editor, public browser compiler, signed-in fixed-runner bridge, and isolated editable browser rehearsal are complete. The [editable hosting candidate](../../prototype/browser-csharp/runner-host/EDITABLE-PREVIEW.md) is available through GitHub Actions. Live editable execution and phone acceptance remain pending a separate credential-free HTTPS runner origin. M43 tracks productization and this remaining hosting gap; the revised roadmap above governs future priorities.
 
 ## M1 verification
 
@@ -101,7 +140,7 @@ GitHub Releases distributes the compiled pane, C# Regex worker, and runtime as `
 
 ## Follow-up exploration
 
-The [runner comparison](RUNNER-COMPARISON.md) compares TryPane with Runno and Pyodide and describes the incremental output prototype. Interactive stdin, multiple files, and general script execution need a concrete host use case.
+The [runner comparison](RUNNER-COMPARISON.md) compares TryPane with Runno and Pyodide and describes the incremental output prototype. General single-file script execution is a core product goal tracked in M39–M47. Interactive stdin and multiple-file projects remain outside the initial release scope.
 
 ## M0 foundation
 
