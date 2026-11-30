@@ -42,3 +42,5 @@ test -s "$output/runner/runtime/$worker.mjs"
 test -s "$output/runner/runtime/_framework/dotnet.js"
 cp -- "$host_dir/$guide" "$output/README.md"
 printf '{"sourceCommit":"%s","variant":"%s"}\n' "$source_commit" "$manifest_variant" > "$output/manifest.json"
+
+node tools/package-csharp-browser.mjs "$output" "$variant" "$source_commit"

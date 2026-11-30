@@ -111,3 +111,14 @@ jobs:
           path: dist/editable-rehearsal/
           if-no-files-found: error
           retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: env.EDITABLE_PREVIEW == 'true'
+        with:
+          name: csharp-browser-package-candidate
+          path: |
+            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-csharp-browser-runtime-candidate.tar.gz
+            dist/package/trypane-csharp-browser-runtime-candidate.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7

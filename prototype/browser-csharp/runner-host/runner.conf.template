@@ -33,6 +33,12 @@ server {
         try_files $uri =404;
     }
 
+    location ^~ /runtime-notices/ {
+        add_header X-Content-Type-Options nosniff always;
+        limit_except GET { deny all; }
+        try_files $uri =404;
+    }
+
     location / {
         return 404;
     }
