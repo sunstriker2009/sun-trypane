@@ -4,6 +4,8 @@ New script integrations should use `createJavaScriptScriptAdapter` from `src/ada
 
 The original `createJavaScriptAdapter` in `src/adapters/javascript.ts` remains compatible. The examples below document that lower-level API; use the script guide for the new request/result contract.
 
+See the [runtime distribution contract](RUNTIME-DISTRIBUTION.md) for independent provisioning, version compatibility and upgrades.
+
 ## Source and deployment
 
 Pin a TryPane source commit, install its committed npm lockfile with Node.js 24, and run `npm ci` then `npm test`. Copy the compiled `dist/src` tree into a versioned directory in the host. Preserve its relative paths. No .NET runtime is needed for this adapter.

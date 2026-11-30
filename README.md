@@ -16,7 +16,7 @@ General execution means user-editable, single-file scripts with explicit support
 
 **Current delivery:** the repository package is private and npm publication is still planned. The v0.1.0 release is a versioned Regex bundle, not the completed general execution library. Language and environment support varies: JavaScript has a hosted editable browser trial; C#, Go and JavaScript have local console prototypes; C# browser execution is a hosting candidate; browser Go checking and Python Regex do not yet provide general script execution. See the [capability baseline and revised roadmap](docs/roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library).
 
-[Script execution API](docs/SCRIPT-EXECUTION.md) · [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
+[Script execution API](docs/SCRIPT-EXECUTION.md) · [Runtime distribution](docs/RUNTIME-DISTRIBUTION.md) · [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
 
 ## Examples by use case
 

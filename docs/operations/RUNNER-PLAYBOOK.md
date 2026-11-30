@@ -41,6 +41,8 @@ For a local editor, reuse the [loopback server](../../prototype/local-editor-ser
 
 ## 5. Prepare for library consumption
 
+Follow the [runtime distribution contract](../RUNTIME-DISTRIBUTION.md) for bundle boundaries, versioning, configurable entry URLs, manifests, serving policy, caching and rollback. Existing bundle metadata must be mapped explicitly when adding the npm candidate.
+
 - Use the shared execution contract and optional pane API. Keep editor, persistence and family-product conventions outside the runner.
 - Version and provision the runner's own assets; document source provenance separately from runtime dependencies. Do not depend on a consuming application to distribute the library’s runtime files.
 - Define configurable asset URLs and any isolated runner origin, lazy loading, supported APIs and limits. Keep heavy runtimes out of consumers that do not select that language.
