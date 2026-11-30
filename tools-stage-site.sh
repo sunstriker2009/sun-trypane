@@ -31,3 +31,6 @@ test -s "$site_dir/dist/browser-python/_python/314.0.8/pyodide.asm.wasm"
 
 cp -R -- "$repo_root/dist/browser-pcre2" "$site_dir/dist/"
 test -s "$site_dir/dist/browser-pcre2/_pcre2/10.49.3/dist/pcre2.js"
+
+# Public editor uses the shared C# adapter and a separately deployed runtime.
+bash "$repo_root/prototype/browser-csharp/runner-host/stage-public.sh" "$site_dir"
