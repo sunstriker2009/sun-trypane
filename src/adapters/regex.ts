@@ -15,7 +15,7 @@ export interface RegexMatch {
 
 export type RegexResult =
   | { status: 'match'; matches: RegexMatch[]; groupNumbers: number[]; truncated?: boolean }
-  | { status: 'valid' | 'no-match' | 'timeout' | 'error' }
+  | { status: 'valid' | 'no-match' | 'timeout' | 'limit' | 'error' }
   | { status: 'invalid'; message: string };
 
 type WorkerMessage =

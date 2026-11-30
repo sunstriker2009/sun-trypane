@@ -62,6 +62,14 @@ The local console runner and isolated QuickJS browser rehearsal are complete. Th
 | M34 · Python Regex operation | Run CPython re in a browser worker using CodeFolio's pinned Pyodide core. | Verify validation, first/all matches, named/optional groups, empty matches, UTF-16 offsets, bounds, deadlines and worker recovery. | [Built-in operation](../../prototype/browser-python/README.md); general script execution is separate. |
 | M35 · Python Regex pane | Connect the shared Regex adapter, register the demo and stage local runtime assets. | Check exact staged paths, lazy loading, mobile layout, cancellation, cleanup and existing runner regressions. | [Python Regex demo](https://sunstriker2009.github.io/sun-trypane/demo/python-regex.html); device-specific acceptance unverified. |
 
+
+## PCRE2 runner
+
+| Milestone | Deliverable | Exit criteria | State |
+| --- | --- | --- | --- |
+| M36 · PCRE2 Regex operation | Run the checksum-pinned CodeFolio PCRE2 Wasm backend through the shared Regex protocol. | Verify validation, first/all/empty matching, captures, UTF-16 indices, PCRE2-specific behavior, bounds and engine-limit recovery. | [Built-in operation](../../prototype/browser-pcre2/README.md); native engine semantics preserved. |
+| M37 · PCRE2 Regex pane | Register the lazy-loaded demo and stage its local runtime package. | Check nested paths, mobile layout, cancellation, load-failure recovery, worker cleanup and shared regressions. | [PCRE2 demo](https://sunstriker2009.github.io/sun-trypane/demo/pcre2-regex.html); device-specific acceptance unverified. |
+
 ## Go phone acceptance and demo listing
 
 The owner accepted the Chrome/iPhone and Safari trial on November 28, 2026. The [acceptance record](../operations/GO-PHONE-ACCEPTANCE.md) distinguishes measured outcomes from unverified download, cache and memory conditions. The checker is listed separately from syntax/formatting, retaining its supported import set and tested URL. Editable Go browser execution remains a separate milestone.

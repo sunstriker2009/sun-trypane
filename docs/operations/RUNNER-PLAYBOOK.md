@@ -4,7 +4,7 @@ Start with the operation the host needs. A built-in operation can go straight to
 
 | Goal | Start here | Repository example |
 | --- | --- | --- |
-| Run a built-in operation in the browser | Precompile the operation and pass user data to it through a worker. | [Python Regex](../../prototype/browser-python/README.md), [C# Regex](../../runtime/README.md), [Go JSON compactor](../../prototype/browser-go/README.md) |
+| Run a built-in operation in the browser | Precompile the operation and pass user data to it through a worker. | [PCRE2 Regex](../../prototype/browser-pcre2/README.md), [Python Regex](../../prototype/browser-python/README.md), [C# Regex](../../runtime/README.md), [Go JSON compactor](../../prototype/browser-go/README.md) |
 | Run editable code locally | Compile or syntax-check and run one console file through the local CLI, then add the loopback editor if useful. | [C# local runner](../../prototype/csharp/README.md), [Go local runner](../../prototype/go/README.md), [JavaScript local runner](../../prototype/javascript/README.md) |
 | Check editable code in the browser | Build a compiler worker that returns diagnostics without loading its output. | [C# compiler preview](../../prototype/browser-csharp/README.md) |
 | Execute editable code in the browser | Prove fixed execution in isolation, then test the editable worker and pane before preparing a hosting candidate. | [C# execution rehearsal and hosting candidate](../../prototype/browser-csharp/runner-host/EDITABLE-PREVIEW.md) |

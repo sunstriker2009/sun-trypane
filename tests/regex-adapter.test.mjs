@@ -83,3 +83,19 @@ test('supports engine-neutral pattern validation without matching text', async (
   assert.deepEqual(await execution, { status: 'valid' });
   adapter.dispose();
 });
+
+test('preserves engine-limit results and can reuse the ready worker', async () => {
+  const { adapter, workers } = setup();
+  const context = { id: 31, signal: new AbortController().signal };
+  const loading = adapter.load(context);
+  workers[0].respond({ status: 'ready' }); await loading;
+  const limited = adapter.run(input, context);
+  workers[0].respond({ id: 31, result: { status: 'limit' } });
+  assert.deepEqual(await limited, { status: 'limit' });
+  const next = { ...context, id: 32 }; await adapter.load(next);
+  assert.equal(workers.length, 1); assert.equal(workers[0].terminated, false);
+  const retry = adapter.run(input, next);
+  workers[0].respond({ id: 32, result: { status: 'no-match' } });
+  assert.deepEqual(await retry, { status: 'no-match' });
+  adapter.dispose();
+});
