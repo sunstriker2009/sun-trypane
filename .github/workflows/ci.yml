@@ -94,6 +94,10 @@ jobs:
         run: bash prototype/browser-go/typecheck/package.sh
       - name: Build the pinned Python Regex runtime
         run: bash prototype/browser-python/build.sh
+      - name: Build and verify the pinned PCRE2 Regex runtime
+        run: |
+          bash prototype/browser-pcre2/build.sh
+          timeout 30s node prototype/browser-pcre2/check.mjs
       - name: Stage the public demo site
         run: bash tools-stage-site.sh "$RUNNER_TEMP/trypane-pages" "$RUNNER_TEMP/trypane-compiler"
       - name: Build and package the editable JavaScript rehearsal
@@ -112,6 +116,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --no-package-lock playwright@1.56.1
           if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node tests/browser/pcre2-regex-smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node tests/browser/python-regex-smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node tests/browser/regex-smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-go/typecheck/probe.mjs
@@ -120,6 +125,7 @@ jobs:
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/editable/smoke.mjs
           else
             npx playwright install chromium --with-deps
+            node tests/browser/pcre2-regex-smoke.mjs
             node tests/browser/python-regex-smoke.mjs
             node tests/browser/regex-smoke.mjs
             node prototype/browser-go/typecheck/probe.mjs

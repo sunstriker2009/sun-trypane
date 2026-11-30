@@ -68,6 +68,7 @@ try {
     assert.equal(await page.getByRole('link', { name: 'C# compiler preview' }).getAttribute('href'), 'demo/csharp-check.html');
     assert.equal(await page.getByRole('link', { name: 'JavaScript runner', exact: true }).getAttribute('href'), 'previews/javascript/');
     assert.equal(await page.getByRole('link', { name: 'Python Regex', exact: true }).getAttribute('href'), 'demo/python-regex.html');
+    assert.equal(await page.getByRole('link', { name: 'PCRE2 Regex', exact: true }).getAttribute('href'), 'demo/pcre2-regex.html');
   }
   await page.goto(url);
 

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TryPane PCRE2 Regex</title>
+  <link rel="stylesheet" href="demo.css">
+  <script type="module" src="../dist/demo/pcre2-regex.js"></script>
+</head>
+<body><main>
+  <h1>PCRE2 Regex</h1>
+  <p>Test raw PCRE2 patterns in your browser. The runtime loads on Run. Pattern and text stay on this device.</p>
+  <label for="pattern">PCRE2 pattern</label>
+  <input id="pattern" value="(?&lt;word&gt;\p{L}+)" maxlength="10000" spellcheck="false">
+  <label for="text">Test text</label>
+  <textarea id="text" rows="5" maxlength="10000" spellcheck="false">Hello, 東京!</textarea>
+  <label for="mode">Operation</label>
+  <select id="mode"><option value="first">First match</option><option value="all">Find all</option><option value="validate">Validate pattern</option></select>
+  <div id="try-it"></div>
+  <p>Results show UTF-16 indices, numbered and named captures. Up to 100 matches are returned. Enter raw expressions without PHP delimiters. UTF mode is enabled; use Unicode properties explicitly. This runs the built-in Regex operation.</p>
+</main></body>
+</html>
