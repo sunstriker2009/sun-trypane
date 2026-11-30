@@ -15,12 +15,13 @@ const unmount = mountTryPane(document.querySelector<HTMLElement>('#pane')!, {
 });
 const status = document.querySelector('#api-status')!;
 const output = document.querySelector('#api-result')!;
+const streamed = document.querySelector('#api-output')!;
 const controller = new RunController(createJavaScriptScriptAdapter(frame), state => {
   status.textContent = state.status;
   if (state.status === 'succeeded') output.textContent = JSON.stringify(state.result);
-  else if (state.status === 'loading') output.textContent = '';
+  else if (state.status === 'loading') { output.textContent = ''; streamed.textContent = ''; }
   else if (state.status === 'failed') output.textContent = state.message;
-});
+}, entry => { streamed.textContent += entry.text; });
 document.querySelector('#programmatic')!.addEventListener('click', () => { void controller.start(readInput); });
 document.querySelector('#cancel-api')!.addEventListener('click', () => controller.cancel());
 window.addEventListener('pagehide', () => { unmount(); controller.dispose(); }, { once: true });

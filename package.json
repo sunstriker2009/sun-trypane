@@ -64,6 +64,7 @@
     "docs/PACKAGE-CANDIDATE.md",
     "docs/SCRIPT-EXECUTION.md",
     "docs/RUNTIME-DISTRIBUTION.md",
-    "NOTICE.md"
+    "NOTICE.md",
+    "docs/JAVASCRIPT-RUNNER.md"
   ]
 }
