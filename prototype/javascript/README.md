@@ -1,6 +1,6 @@
 # JavaScript local runner
 
-The first JavaScript runner follows the [runner playbook](../../docs/operations/RUNNER-PLAYBOOK.md): prove editable execution locally, then connect the existing TryPane pane. The host is the local console editor or a script calling the CLI. Browser-hosted execution is a separate milestone.
+The first JavaScript runner follows the [runner playbook](../../docs/operations/RUNNER-PLAYBOOK.md): prove editable execution locally, then connect the existing TryPane pane. The host is the local console editor or a script calling the CLI. The independent [browser QuickJS library runner](../../docs/JAVASCRIPT-RUNNER.md) has a different capability model and distribution path.
 
 ## Scope and setup
 
@@ -60,4 +60,4 @@ CLI checks exercise UTF-8 input/EOF, separate streams, explicit exit status, syn
 
 The existing `local-runners` workflow adds JavaScript to its shared setup. JavaScript-only changes run its image/CLI/browser checks; shared or unknown changes select C#, Go and JavaScript. Dispatch supports `all`, `csharp`, `go` or `javascript`. This runner/selector PR must pass **both repository-validation and local-runners**, with all three local languages selected. No extra workflow or Pages runtime is added.
 
-The development environment has no Docker executable; local TypeScript/core checks are available, while actual container and editor validation runs in GitHub CI. CI evidence is recorded in the milestone/PR. No phone acceptance or hosted JavaScript execution is claimed. A future browser runner must first prove fixed execution on a separate origin, then its capabilities, message channel, deadlines, output limits and recovery before packaging an editable candidate and reviewing deployment.
+The development environment has no Docker executable; local TypeScript/core checks are available, while actual container and editor validation runs in GitHub CI. CI evidence is recorded in the milestone/PR. This local runner does not establish phone or hosted-browser acceptance. The separate [QuickJS browser runner](../../docs/JAVASCRIPT-RUNNER.md) has its own package proof, limits and deployment record; its acceptance does not change the trusted-local-snippet scope of this Docker runner.

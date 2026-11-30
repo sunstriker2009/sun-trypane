@@ -30,6 +30,8 @@ Installing the tarball requires no runtime dependencies or build hooks. Heavy la
 
 Do not import internal dist paths from an application. Source-pinned repository guides remain available, but package consumers should use these exports. Loading an adapter module does not fetch its runtime. Core imports do not initialize the DOM; constructing/running the JavaScript browser adapter does require it.
 
+For the supported APIs, limits, outcomes and browser/local differences, see the [JavaScript runner guide](JAVASCRIPT-RUNNER.md).
+
 ## Use from application code
 
 ```ts

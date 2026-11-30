@@ -67,25 +67,89 @@ try {
     const errors = [], requests = []; page.on('pageerror', error => errors.push(error.message)); page.on('request', req => requests.push(req.url()));
     await page.goto(servers.app.origin + servers.prefix);
     const pane = page.locator('.try-pane');
-    await pane.getByRole('button', { name: 'Run', exact: true }).click();
-    await pane.getByRole('status').getByText('completed', { exact: true }).waitFor();
-    const mounted = JSON.parse(await pane.locator('.try-pane__result').textContent());
-    assert.equal(mounted.stdout, '42\n'); assert.equal(mounted.stderr, 'done\n');
-    await page.locator('#programmatic').click(); await page.locator('#api-status').getByText('succeeded', { exact: true }).waitFor();
-    assert.deepEqual(JSON.parse(await page.locator('#api-result').textContent()), mounted);
-    await page.locator('#source').fill('throw new Error("consumer failure");');
-    await page.locator('#programmatic').click(); await page.locator('#api-status').getByText('succeeded', { exact: true }).waitFor();
-    assert.equal(JSON.parse(await page.locator('#api-result').textContent()).outcome, 'script-error');
-    await page.locator('#source').fill('while(true){}'); await page.locator('#programmatic').click();
-    await page.waitForFunction(() => document.querySelectorAll('iframe').length > 0);
-    await page.locator('#cancel-api').click(); await page.locator('#api-status').getByText('cancelled', { exact: true }).waitFor();
-    await page.locator('#source').fill('console.log("Recovered");'); await page.locator('#programmatic').click();
-    await page.locator('#api-status').getByText('succeeded', { exact: true }).waitFor();
-    assert.equal(JSON.parse(await page.locator('#api-result').textContent()).stdout, 'Recovered\n');
-    await page.waitForFunction(() => document.querySelectorAll('iframe').length === 0);
+    const active = new Set();
+    page.on('worker', worker => { active.add(worker); worker.on('close', () => active.delete(worker)); });
+    const cleanup = async () => {
+      await page.waitForFunction(() => document.querySelectorAll('iframe').length === 0);
+      for (let attempt = 0; attempt < 100 && (active.size || page.frames().length !== 1); attempt++)
+        await new Promise(resolve => setTimeout(resolve, 50));
+      assert.equal(active.size, 0, 'Every execution releases its worker');
+      assert.equal(page.frames().length, 1, 'Every execution releases its frame');
+    };
+    const cases = [
+      { name: 'arithmetic', source: 'console.log([1,2,3,4,5].reduce((a,b)=>a+b,0));', outcome: 'completed', stdout: '15\n' },
+      { name: 'JSON transformation', source: 'const rows=JSON.parse(readAll()); console.log(rows.filter(x=>x.active).map(x=>x.name).join(", "));', stdin: '[{"name":"Amina","active":true},{"name":"Noah","active":false}]', outcome: 'completed', stdout: 'Amina\n' },
+      { name: 'Unicode stdin and EOF', source: 'console.log(readLine()); console.log(readAll()); console.log(readLine());', stdin: 'élan\n東京', outcome: 'completed', stdout: 'élan\n東京\nnull\n' },
+      { name: 'stderr is not failure', source: 'console.log("ok"); console.error("note");', outcome: 'completed', stdout: 'ok\n', stderr: 'note\n' },
+      { name: 'fresh globals setup', source: 'globalThis.privateValue=42;', outcome: 'completed', stdout: '' },
+      { name: 'fresh globals isolation', source: 'console.log(typeof privateValue);', outcome: 'completed', stdout: 'undefined\n' },
+      { name: 'syntax diagnostic', source: 'const value = ;', outcome: 'script-error', diagnostic: /main\.js|syntax|expect/i },
+      { name: 'runtime diagnostic', source: 'throw new Error("consumer failure");', outcome: 'script-error', diagnostic: /consumer failure/ },
+      { name: 'no host APIs', source: 'console.log(typeof document,typeof fetch,typeof require,typeof process,typeof Worker,typeof setTimeout);', outcome: 'completed', stdout: 'undefined undefined undefined undefined undefined undefined\n' },
+      { name: 'async jobs rejected', source: 'Promise.resolve().then(()=>console.log("late"));', outcome: 'script-error', stdout: '', diagnostic: /Asynchronous jobs/ },
+      { name: 'module imports rejected', source: 'import fs from "node:fs";', outcome: 'script-error' },
+      { name: 'VM deadline', source: 'while(true){}', outcome: 'timed-out' },
+      { name: 'output bound', source: 'console.log("x".repeat(20000));', outcome: 'limit-exceeded', truncated: true },
+      { name: 'guest allocation bound', source: 'new ArrayBuffer(32*1024*1024);', outcome: 'script-error', diagnostic: /memory|resource/i },
+      { name: 'guest stack bound', source: 'function f(){return 1+f()} f();', outcome: 'script-error', diagnostic: /stack|overflow|recursion/i },
+      { name: 'UTF-8 source bound', source: 'é'.repeat(4097), outcome: 'invalid-request' },
+      { name: 'UTF-8 stdin bound', source: 'console.log("unused");', stdin: 'é'.repeat(2049), outcome: 'invalid-request' },
+      { name: 'recovery', source: 'console.log("Recovered");', outcome: 'completed', stdout: 'Recovered\n' },
+    ];
+    const acceptance = [];
+    async function execute(entry, mode) {
+      await page.locator('#source').fill(entry.source);
+      await page.locator('#stdin').fill(entry.stdin ?? '');
+      if (mode === 'pane') {
+        await pane.getByRole('button', { name: 'Run', exact: true }).click();
+        await pane.getByRole('status').getByText(entry.outcome, { exact: true }).waitFor();
+      } else {
+        await page.locator('#programmatic').click();
+        await page.locator('#api-status').getByText('succeeded', { exact: true }).waitFor();
+      }
+      const result = JSON.parse(await (mode === 'pane' ? pane.locator('.try-pane__result') : page.locator('#api-result')).textContent());
+      assert.equal(result.outcome, entry.outcome, `${mode}: ${entry.name}`);
+      if (entry.stdout !== undefined) assert.equal(result.stdout, entry.stdout, entry.name);
+      if (entry.stderr !== undefined) assert.equal(result.stderr, entry.stderr, entry.name);
+      if (entry.diagnostic) { assert.match(result.stderr, entry.diagnostic); assert.equal(result.diagnostics[0].phase, 'unknown'); }
+      if (entry.truncated !== undefined) assert.equal(result.truncated, entry.truncated);
+      if (entry.outcome === 'invalid-request') assert.equal(result.exitCode, null);
+      assert(Buffer.byteLength(result.stdout + result.stderr) <= 16384);
+      await cleanup();
+      return result;
+    }
+    // Run the entire sequence in each mode so fresh-global checks observe the same owner lifecycle.
+    const apiResults = [];
+    for (const entry of cases) apiResults.push(await execute(entry, 'api'));
+    for (const [index, entry] of cases.entries()) {
+      const result = await execute(entry, 'pane');
+      assert.deepEqual(result, apiResults[index], `Both entry points preserve the result: ${entry.name}`);
+      acceptance.push({ name: entry.name, outcome: result.outcome, modes: ['api', 'pane'] });
+    }
+    for (const mode of ['api', 'pane']) {
+      const source = 'console.log("Running"); while(true){}';
+      await page.locator('#source').fill(source); await page.locator('#stdin').fill('retain me');
+      if (mode === 'api') {
+        await page.locator('#programmatic').click();
+        await page.locator('#api-output').getByText('Running', { exact: false }).waitFor();
+        await page.locator('#cancel-api').click();
+        await page.locator('#api-status').getByText('cancelled', { exact: true }).waitFor();
+      } else {
+        await pane.getByRole('button', { name: 'Run', exact: true }).click();
+        await pane.locator('.try-pane__output').getByText('Running', { exact: false }).waitFor();
+        await pane.getByRole('button', { name: 'Cancel', exact: true }).click();
+        await pane.getByRole('status').getByText('Cancelled', { exact: true }).waitFor();
+      }
+      await cleanup();
+      assert.equal(await page.locator('#source').inputValue(), source);
+      assert.equal(await page.locator('#stdin').inputValue(), 'retain me');
+      await execute(cases.at(-1), mode);
+      acceptance.push({ name: 'active cancellation retains fields and recovers', modes: [mode] });
+    }
+    report.javascriptAcceptance = acceptance;
     assert.deepEqual(errors, []); assert(requests.every(url => url.startsWith(servers.app.origin) || url.startsWith(servers.runner.origin)));
     assert.equal(servers.networkRequests(), 0);
-    report.browser = await browser.version(); report.checks.push('installed-package pane/API parity', 'script error', 'cancel and recover', 'no external runtime requests');
+    report.browser = await browser.version(); report.checks.push('18-case installed-package pane/API parity', 'syntax/runtime/unsupported behavior', 'UTF-8/CPU/output/VM bounds', 'active cancel retains fields and recovers', 'fresh globals and complete per-run cleanup', 'no external runtime requests');
   }
   await writeFile('dist/package-consumer-report.json', JSON.stringify(report, null, 2) + '\n'); console.log(report);
 } finally { await browser?.close(); await servers?.close(); await rm(root, { recursive: true, force: true }); }

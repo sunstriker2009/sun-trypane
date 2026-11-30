@@ -4,6 +4,7 @@
 
 - Public ESM core, pane and adapter exports with TypeScript declarations and optional scoped styles.
 - Runtime manifest provisioning CLI with asset integrity and explicit compatibility checks.
+- JavaScript library capability guide and installed-package API/pane acceptance across 18 script, diagnostic and limit cases.
 - Clean tarball installation and standalone JavaScript runtime consumption proof; registry publication remains disabled.
 
 ## 0.1.0

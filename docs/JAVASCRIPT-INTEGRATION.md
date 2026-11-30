@@ -1,5 +1,7 @@
 # Embed the JavaScript runner
 
+For npm consumers, start with the [JavaScript library runner](JAVASCRIPT-RUNNER.md). The examples below retain the source-pinned bridge API for compatibility.
+
 New script integrations should use `createJavaScriptScriptAdapter` from `src/adapters/javascript-script.ts` and the [script execution contract](SCRIPT-EXECUTION.md). The preview uses that typed wrapper with explicit language, capabilities and script outcomes. It supports mounted controls and programmatic `RunController` calls.
 
 The original `createJavaScriptAdapter` in `src/adapters/javascript.ts` remains compatible. The examples below document that lower-level API; use the script guide for the new request/result contract.
@@ -84,4 +86,4 @@ The controller captures input before loading and suppresses stale results. Each 
 
 Source is limited to 8 KiB UTF-8 and stdin to 4 KiB. Output is bounded to 16 KiB combined and 100 streamed entries. The guest supports synchronous QuickJS scripts with `console.log`, `console.error`, `readLine` and `readAll`. Browser APIs, Node/npm modules and async jobs are unavailable. The guest allocator is limited to 16 MiB and its stack to 64 KiB, with a 2-second VM interrupt and independent outer deadlines. The allocator limit is not a total browser/process-memory limit.
 
-See the [runtime capability and limit details](../prototype/browser-javascript/editable/README.md). This adapter remains a source-pinned integration; it is not a new npm package or release.
+See the [runtime capability and limit details](../prototype/browser-javascript/editable/README.md). This bridge API remains available for source-pinned integration. The private npm candidate exports the typed script wrapper; registry publication remains separate.
