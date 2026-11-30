@@ -1,6 +1,8 @@
 # Add a runner to TryPane
 
-Start with the operation the host needs. A built-in operation can go straight to a browser worker. An editable console runner starts with a local execution proof. A browser compiler and a browser executor each need their own proof. Pick the smallest path that answers the host’s use case.
+TryPane's product goal is a standalone npm library for bounded, single-file script execution across languages. Build runners for any compatible consumer, including applications outside SUN. Use the [revised roadmap](../roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library) to distinguish general execution milestones from specialized operations and compiler previews.
+
+Start with a representative editable script and an explicit capability contract. A built-in operation can go straight to a browser worker as an incremental proof, but Regex matching or a precompiled operation does not complete general language support. An editable console runner starts with a local execution proof. A browser compiler and a browser executor each need their own proof. Keep limitations visible while progressing toward the general execution API.
 
 | Goal | Start here | Repository example |
 | --- | --- | --- |
@@ -11,7 +13,7 @@ Start with the operation the host needs. A built-in operation can go straight to
 
 ## 1. Define the first use case
 
-- Identify the host, whether it calls the runner through TryPane controls or from code, and which environments it needs.
+- Identify a representative host, whether it calls the runner through TryPane controls or from code, and which environments it needs. A family product integration must not be required to use the runner; retain a minimal independent consumer example.
 - Write down what the user can edit, the toolchain version and supported APIs, and what a run returns. For a console prototype, start with one source file, standard libraries, optional preset stdin, stdout, stderr, diagnostics, and an exit code.
 - Choose limits for source, stdin, output, runtime, and memory. Specify their units, what happens at each limit, and when the clock starts. Record anything still unknown in the [milestones](../roadmap/MILESTONES.md).
 
@@ -37,7 +39,15 @@ For a local editor, reuse the [loopback server](../../prototype/local-editor-ser
 
 **Exit check.** Stage exactly what will be served. Verify nested paths, MIME types, a mobile viewport, failure recovery, and that the intended build contains only its corresponding worker and entry point. Keep fixed and compile-only variants independently testable.
 
-## 5. Package, publish, and record evidence
+## 5. Prepare for library consumption
+
+- Use the shared execution contract and optional pane API. Keep editor, persistence and family-product conventions outside the runner.
+- Version and provision the runner's own assets; document source provenance separately from runtime dependencies. Do not depend on CodeFolio, Workbench or Playground to serve runtime files.
+- Define configurable asset URLs and any isolated runner origin, lazy loading, supported APIs and limits. Keep heavy runtimes out of consumers that do not select that language.
+- Validate the packed npm candidate in a clean non-SUN consumer using public exports and declarations. Exercise real editable scripts beyond Regex through both programmatic execution and pane controls; document host configuration, licenses and recovery.
+- An npm candidate is not a registry release. Follow M47 and SUN release policy before publishing or enabling publishing automation.
+
+## 6. Package, publish, and record evidence
 
 1. **Static demo.** Register the example in the [demo index](../../site/index.html) and the [public README](../../README.md). Update [Pages staging](../../tools-stage-site.sh) and [browser smoke coverage](../../tests/browser/regex-smoke.mjs). Verify the deployed page and asset URLs before sharing a live link.
 2. **Hosted editable candidate.** Package separate editor and runner directories, identify the source commit, and verify the exact package in CI. Document a separate credential-free HTTPS runner origin, configuration and rollback. Treat a signed-in fixed-probe bridge as evidence for that bridge only. Review the execution boundary and obtain deployment approval before connecting a hosted editor. Record the actual hosted browser result separately from CI.
@@ -45,7 +55,9 @@ For a local editor, reuse the [loopback server](../../prototype/local-editor-ser
 
 ## Copy into a runner milestone
 
-- [ ] Host and use case named. Entry point and supported inputs documented.
+- [ ] Representative host and use case named. Public entry point, editable source contract, supported inputs/APIs and environments documented.
+- [ ] General execution proven with varied edited scripts, or the runner explicitly labeled as a fixed operation or compiler-only tool.
+- [ ] Runtime assets provisioned independently of family products; package candidate and minimal independent consumer verified before claiming library readiness.
 - [ ] Runtime and dependency versions recorded. Resource limits and cancellation behavior defined.
 - [ ] CLI or worker validated with real code and representative failure cases.
 - [ ] Host integration verified through its normal entry point. Shared regression tests passed.
