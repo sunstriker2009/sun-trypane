@@ -31,6 +31,7 @@ const hostAssets = new Map([
   [editable ? '/dist/demo/editable-preview.js' : '/dist/demo/execution-probe.js', 'text/javascript'],
   ['/dist/src/pane.js', 'text/javascript'],
   ['/dist/src/runner.js', 'text/javascript'],
+  ['/dist/src/adapters/csharp.js', 'text/javascript'],
   ['/demo.css', 'text/css'],
 ]);
 const app = await listen('127.0.0.1', async (request, response) => {
@@ -204,6 +205,24 @@ try {
   await page.goto(app.url);
   if (editable) {
     await checkEditable(page);
+    const library = await page.evaluate(async frameUrl => {
+      const { RunController } = await import('/dist/src/runner.js');
+      const { createCSharpScriptAdapter } = await import('/dist/src/adapters/csharp.js');
+      const results = [];
+      const controller = new RunController(createCSharpScriptAdapter(new URL(frameUrl)), state => {
+        if (state.status === 'succeeded') results.push(state.result);
+        if (state.status === 'failed') throw Error(state.message);
+      });
+      for (const source of ['Console.WriteLine(Console.ReadLine()?.ToUpperInvariant());', 'Console.WriteLine(unknown);', "Console.Write(new string('x', 5000));"]) {
+        await controller.start(() => ({ language: 'csharp', source, stdin: 'hello' }));
+      }
+      controller.dispose();
+      return results;
+    }, frameUrl);
+    assert.equal(library[0].outcome, 'completed'); assert.equal(library[0].stdout, 'HELLO\n');
+    assert.equal(library[1].outcome, 'compilation-error'); assert.equal(library[1].diagnostics[0].phase, 'compilation');
+    assert.equal(library[2].outcome, 'limit-exceeded'); assert.equal(library[2].stdout.length, 4096);
+    console.log('Shared C# script API passed: input, compilation diagnostics and output bounds.');
   } else {
     await checkFixed(page);
   }

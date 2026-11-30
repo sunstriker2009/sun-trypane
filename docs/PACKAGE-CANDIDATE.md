@@ -26,11 +26,15 @@ Installing the tarball requires no runtime dependencies or build hooks. Heavy la
 | sun-trypane/pane | mountTryPane and pane types |
 | sun-trypane/adapters/javascript | createJavaScriptScriptAdapter and readonly JavaScript capabilities |
 | sun-trypane/adapters/regex | Existing specialized RegexAdapter and Regex types |
+| sun-trypane/adapters/csharp | C# browser script adapter for the editable hosting candidate |
+| sun-trypane/adapters/csharp-local | Node-only adapter for a separately provisioned local C# CLI |
 | sun-trypane/styles.css | Optional scoped pane CSS; no body/root/editor styles |
 
 Do not import internal dist paths from an application. Source-pinned repository guides remain available, but package consumers should use these exports. Loading an adapter module does not fetch its runtime. Core imports do not initialize the DOM; constructing/running the JavaScript browser adapter does require it.
 
 For the supported APIs, limits, outcomes and browser/local differences, see the [JavaScript runner guide](JAVASCRIPT-RUNNER.md).
+
+See the [C# runner guide](CSHARP-RUNNER.md) for local provisioning and the browser candidate's remaining hosting prerequisites.
 
 ## Use from application code
 

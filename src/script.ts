@@ -26,7 +26,7 @@ export interface RunnerCapabilities {
   readonly limits: readonly {
     readonly resource: "source" | "stdin" | "output" | "execution" | "request" | "memory" | "stack";
     readonly value: number;
-    readonly unit: "utf8-bytes" | "bytes" | "milliseconds";
+    readonly unit: "utf8-bytes" | "utf16-code-units" | "bytes" | "milliseconds";
     readonly scope: string;
   }[];
   readonly limitations: readonly string[];

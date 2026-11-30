@@ -27,7 +27,7 @@ try {
   assert.equal(pkg.private, true); assert.equal(pkg.license, 'UNLICENSED');
   assert(!pkg.dependencies && !pkg.optionalDependencies && !pkg.peerDependencies, 'No consumer runtime dependencies');
   // Public exports must resolve without repository files or a DOM.
-  run(process.execPath, ['--input-type=module', '-e', `for (const name of ['sun-trypane','sun-trypane/core','sun-trypane/pane','sun-trypane/adapters/javascript','sun-trypane/adapters/regex']) await import(name);`], host);
+  run(process.execPath, ['--input-type=module', '-e', `for (const name of ['sun-trypane','sun-trypane/core','sun-trypane/pane','sun-trypane/adapters/javascript','sun-trypane/adapters/regex','sun-trypane/adapters/csharp','sun-trypane/adapters/csharp-local']) await import(name);`], host);
   await copyFile('examples/package-consumer/consumer.ts', join(host, 'consumer.ts'));
   await copyFile('examples/package-consumer/index.html', join(host, 'index.html'));
   await writeFile(join(host, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true, lib: ['ES2022', 'DOM'] }, files: ['consumer.ts'] }));

@@ -20,13 +20,13 @@ function metadata(value) {
     value.libraryCompatibility.testedVersions.every(version => typeof version === 'string' && semver.test(version)), 'Invalid library compatibility');
   for (const key of ['engines', 'toolchain']) requireValue(value[key] && typeof value[key] === 'object' && !Array.isArray(value[key]) &&
     Object.keys(value[key]).length > 0 && Object.values(value[key]).every(text), `Invalid ${key}`);
-  requireValue(['worker', 'isolated-frame'].includes(value.deployment?.mode), 'Invalid deployment mode');
+  requireValue(['worker', 'isolated-frame', 'local-cli'].includes(value.deployment?.mode), 'Invalid deployment mode');
   relativePath(value.entry);
   requireValue(Array.isArray(value.deployment.requiredHeaders) && value.deployment.requiredHeaders.every(text), 'Missing header requirements');
   requireValue(['script', 'compile-only', 'operation'].includes(value.capabilities?.kind) && text(value.capabilities?.language), 'Invalid capabilities');
   requireValue(Array.isArray(value.capabilities.limits) && value.capabilities.limits.length > 0 &&
     value.capabilities.limits.every(limit => text(limit.resource) && Number.isFinite(limit.value) && limit.value > 0 &&
-      ['utf8-bytes', 'bytes', 'milliseconds'].includes(limit.unit) && text(limit.scope)), 'Invalid scoped limits');
+      ['utf8-bytes', 'utf16-code-units', 'bytes', 'milliseconds'].includes(limit.unit) && text(limit.scope)), 'Invalid scoped limits');
   requireValue(Array.isArray(value.licenses) && value.licenses.length > 0, 'Missing licenses');
   for (const license of value.licenses) { relativePath(license.path); requireValue(text(license.component), 'Missing license component'); }
   return value;

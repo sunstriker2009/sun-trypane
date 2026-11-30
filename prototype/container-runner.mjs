@@ -35,6 +35,7 @@ async function run(source, stdin, { language, image, timeoutMs, mounts }) {
   let stopped;
   let stopMessage;
   let child;
+  let programCode;
 
   const stop = (code, message) => {
     if (stopped !== undefined) return;
@@ -81,6 +82,7 @@ async function run(source, stdin, { language, image, timeoutMs, mounts }) {
     });
     child.stdin.end(Buffer.concat([source, stdin]));
     const code = await exit;
+    programCode = code;
     if (stopMessage) console.error(stopMessage);
     return stopped ?? code;
   } finally {
@@ -91,9 +93,18 @@ async function run(source, stdin, { language, image, timeoutMs, mounts }) {
     if (created.status === 0 && cleanup.status !== 0) {
       throw new Error('Docker could not remove ' + name + ': ' + (cleanup.stderr?.trim() || cleanup.error?.message));
     }
+    if (programCode !== undefined) await reportCompletion({ code: stopped ?? programCode,
+      outcome: stopped === 124 ? 'timed-out' : stopped === 125 && stopMessage === 'Output limit reached.' ? 'limit-exceeded'
+        : stopped !== undefined ? 'runner-error' : programCode === 0 ? 'completed' : 'script-error' });
   }
 }
 
+
+async function reportCompletion(result) {
+  if (!process.connected || !process.send) return;
+  await new Promise(resolve => process.send({ kind: 'trypane-local-result-v1', ...result }, resolve));
+  if (process.connected) process.disconnect();
+}
 
 export async function runSnippetCli(options) {
   try {
@@ -105,5 +116,6 @@ export async function runSnippetCli(options) {
   } catch (error) {
     console.error(error.message);
     process.exitCode = 125;
+    await reportCompletion({ code: 125, outcome: 'runner-error' });
   }
 }
