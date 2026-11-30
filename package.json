@@ -50,7 +50,15 @@
       "types": "./dist/src/adapters/regex.d.ts",
       "import": "./dist/src/adapters/regex.js"
     },
-    "./styles.css": "./src/pane.css"
+    "./styles.css": "./src/pane.css",
+    "./adapters/csharp": {
+      "types": "./dist/src/adapters/csharp.d.ts",
+      "import": "./dist/src/adapters/csharp.js"
+    },
+    "./adapters/csharp-local": {
+      "types": "./src/adapters/csharp-local.d.mts",
+      "import": "./src/adapters/csharp-local.mjs"
+    }
   },
   "bin": {
     "trypane-runtime-manifest": "./tools/runtime-manifest-cli.mjs"
@@ -65,6 +73,9 @@
     "docs/SCRIPT-EXECUTION.md",
     "docs/RUNTIME-DISTRIBUTION.md",
     "NOTICE.md",
-    "docs/JAVASCRIPT-RUNNER.md"
+    "docs/JAVASCRIPT-RUNNER.md",
+    "src/adapters/csharp-local.mjs",
+    "src/adapters/csharp-local.d.mts",
+    "docs/CSHARP-RUNNER.md"
   ]
 }

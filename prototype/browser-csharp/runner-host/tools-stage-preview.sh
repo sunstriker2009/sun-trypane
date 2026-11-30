@@ -11,7 +11,7 @@ variant=${4:-fixed}
 [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]]
 
 mkdir -- "$output"
-mkdir -p -- "$output/host/dist/demo" "$output/host/dist/src" "$output/runner"
+mkdir -p -- "$output/host/dist/demo" "$output/host/dist/src/adapters" "$output/runner"
 case "$variant" in
   fixed)
     page=preview
@@ -34,6 +34,7 @@ cp -- "$host_dir/$page.html" "$output/host/index.html"
 cp -- "$repo_root/demo/demo.css" "$output/host/"
 cp -- "$repo_root/dist/demo/$controller.js" "$output/host/dist/demo/"
 cp -- "$repo_root/dist/src/"{pane.js,runner.js} "$output/host/dist/src/"
+cp -- "$repo_root/dist/src/adapters/csharp.js" "$output/host/dist/src/adapters/"
 cp -- "$host_dir/"{Dockerfile,frame.html.template,runner.conf.template} "$output/runner/"
 cp -- "$host_dir/$frame.mjs" "$output/runner/frame.mjs"
 cp -R -- "$runtime_dir/wwwroot" "$output/runner/runtime"

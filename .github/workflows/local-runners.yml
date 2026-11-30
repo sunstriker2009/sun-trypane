@@ -78,6 +78,17 @@ jobs:
           else
             npx playwright install chromium --with-deps
           fi
+      - name: Verify the installed local C# package adapter
+        if: steps.scope.outputs.csharp != 'false'
+        run: node tools/csharp-local-package-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: steps.scope.outputs.csharp != 'false'
+        with:
+          name: csharp-local-package-candidate
+          path: |
+            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-csharp-local-runtime-candidate.tar.gz
+          if-no-files-found: error
       - name: Check the C# browser editor in Chromium
         if: steps.scope.outputs.csharp != 'false'
         run: node prototype/csharp/browser-smoke.mjs
