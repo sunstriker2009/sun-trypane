@@ -20,6 +20,7 @@ TryPane is an embeddable **Try It** pane for testing code and inspecting results
 | Compact JSON with Go on a static site | [Go JSON compactor](https://sunstriker2009.github.io/sun-trypane/demo/go-json.html) | Browser |
 | Check Go syntax and preview formatting | [Go source checker](https://sunstriker2009.github.io/sun-trypane/demo/go-check.html) | Browser |
 | Check Go types with fmt, strings, math and strconv | [Go type checker](https://sunstriker2009.github.io/sun-trypane/previews/go-types/) | Browser; [phone acceptance](docs/operations/GO-PHONE-ACCEPTANCE.md) |
+| Match and validate Python Regex | [Python Regex](https://sunstriker2009.github.io/sun-trypane/demo/python-regex.html) | Browser; pinned Pyodide/CPython re |
 | Run editable JavaScript examples | [JavaScript runner](https://sunstriker2009.github.io/sun-trypane/previews/javascript/) | Browser; synchronous QuickJS with preset input and bounded execution |
 | Run a Go console snippet through an editor or script | [Local Go editor and CLI](prototype/go/README.md) | Local Docker |
 | Run one JavaScript console file with preset input | [Local JavaScript editor and CLI](prototype/javascript/README.md) | Local Docker, Node.js 24 |

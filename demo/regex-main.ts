@@ -64,6 +64,7 @@ mountTryPane(target, {
     renderResult(result, target, submitted);
   },
   describeResult(result) {
+    if (result.status === 'valid') return 'Pattern is valid.';
     if (result.status === 'invalid') return result.message;
     if (result.status === 'no-match') return 'No match.';
     if (result.status === 'timeout') return 'The match timed out. Try shorter text.';

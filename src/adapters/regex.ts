@@ -3,7 +3,7 @@ import type { RunnerAdapter, RunContext } from '../runner.js';
 export interface RegexInput {
   pattern: string;
   text: string;
-  mode: 'first' | 'all';
+  mode: 'first' | 'all' | 'validate';
 }
 
 export interface RegexMatch {
@@ -15,14 +15,14 @@ export interface RegexMatch {
 
 export type RegexResult =
   | { status: 'match'; matches: RegexMatch[]; groupNumbers: number[]; truncated?: boolean }
-  | { status: 'no-match' | 'timeout' | 'error' }
+  | { status: 'valid' | 'no-match' | 'timeout' | 'error' }
   | { status: 'invalid'; message: string };
 
 type WorkerMessage =
   | { status: 'ready' | 'load-error' }
   | { id: number; result: RegexResult };
 
-/** Reuse a healthy worker. Discard it after cancellation, failure, or a run timeout. */
+/** Engine-neutral Regex protocol. Reuse a healthy worker. Discard it after cancellation, failure, or a run timeout. */
 export class RegexAdapter implements RunnerAdapter<RegexInput, RegexResult> {
   private worker?: Worker;
   private ready = false;
