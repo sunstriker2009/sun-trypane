@@ -18,6 +18,8 @@ const hostAssets = new Map([
   ['dist/prototype/browser-javascript/editable/editor.js', 'text/javascript'],
   ['dist/prototype/browser-javascript/bridge.js', 'text/javascript'],
   ['dist/src/adapters/javascript.js', 'text/javascript'],
+  ['dist/src/adapters/javascript-script.js', 'text/javascript'],
+  ['dist/src/script.js', 'text/javascript'],
   ['dist/src/pane.js', 'text/javascript'], ['dist/src/runner.js', 'text/javascript'],
 ]);
 const app = await listen('127.0.0.1', async (req, res) => {
