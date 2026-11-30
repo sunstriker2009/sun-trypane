@@ -42,7 +42,7 @@ For a local editor, reuse the [loopback server](../../prototype/local-editor-ser
 ## 5. Prepare for library consumption
 
 - Use the shared execution contract and optional pane API. Keep editor, persistence and family-product conventions outside the runner.
-- Version and provision the runner's own assets; document source provenance separately from runtime dependencies. Do not depend on CodeFolio, Workbench or Playground to serve runtime files.
+- Version and provision the runner's own assets; document source provenance separately from runtime dependencies. Do not depend on a consuming application to distribute the library’s runtime files.
 - Define configurable asset URLs and any isolated runner origin, lazy loading, supported APIs and limits. Keep heavy runtimes out of consumers that do not select that language.
 - Validate the packed npm candidate in a clean non-SUN consumer using public exports and declarations. Exercise real editable scripts beyond Regex through both programmatic execution and pane controls; document host configuration, licenses and recovery.
 - An npm candidate is not a registry release. Follow M47 and SUN release policy before publishing or enabling publishing automation.

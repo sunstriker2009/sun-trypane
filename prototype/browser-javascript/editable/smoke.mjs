@@ -35,7 +35,7 @@ try {
   const run = page.getByRole('button', { name: 'Run', exact: true });
   const status = page.getByRole('status'), result = page.locator('.try-pane__result');
   const cleanup = async () => {
-    for (let i = 0; i < 40 && active.size; i++) await delay(50);
+    for (let i = 0; i < 40 && (active.size || page.frames().length !== 1); i++) await delay(50);
     assert.equal(active.size, 0); assert.equal(page.frames().length, 1);
   };
   const execute = async (code, exit = 0) => {
@@ -75,6 +75,34 @@ try {
   await source.fill('x'.repeat(8193)); await run.click(); await status.getByText('Run failed. Use at most 8 KiB of source.', { exact: true }).waitFor(); await cleanup();
   await stdin.fill('é'.repeat(2049)); await source.fill('console.log("unused")'); await run.click();
   await status.getByText('Run failed. Use at most 4 KiB of preset input.', { exact: true }).waitFor(); await cleanup();
+  // The same real runner must work without mounting controls or depending on the editor.
+  const scriptResults = await page.evaluate(async () => {
+    const { RunController } = await import('./dist/src/runner.js');
+    const { createJavaScriptScriptAdapter } = await import('./dist/src/adapters/javascript-script.js');
+    const adapter = createJavaScriptScriptAdapter(new URL(document.querySelector('meta[name="runner-frame"]').content));
+    const results = [], entries = [];
+    const controller = new RunController(adapter, state => {
+      if (state.status === 'succeeded') results.push(state.result);
+      if (state.status === 'failed') throw new Error(state.message);
+    }, entry => entries.push(entry));
+    for (const source of [
+      'console.log(JSON.parse(readAll()).reduce((a,b)=>a+b,0)); console.error("done");',
+      'const value = ;',
+      'while(true){}',
+      'console.log("x".repeat(20000));',
+      'console.log("fresh");',
+    ]) await controller.start(() => ({ language: 'javascript', source, stdin: '[10,12,20]' }));
+    controller.dispose();
+    return { results, entries };
+  });
+  assert.deepEqual(scriptResults.results.map(r => r.outcome), ['completed', 'script-error', 'timed-out', 'limit-exceeded', 'completed']);
+  assert.equal(scriptResults.results[0].stdout, '42\n');
+  assert.equal(scriptResults.results[0].stderr, 'done\n');
+  assert.equal(scriptResults.results[1].diagnostics[0].phase, 'unknown');
+  assert.equal(scriptResults.results[4].stdout, 'fresh\n');
+  assert(scriptResults.entries.some(e => e.stream === 'stdout' && e.text.includes('42')));
+  assert(scriptResults.entries.some(e => e.stream === 'stderr' && e.text.includes('done')));
+  await cleanup();
   assert.equal(servers.networkRequests(), 0);
   assert.ok(servers.runnerCookies.every(value => !value));
   assert.ok(requests.every(url => url.startsWith(servers.app.origin) || url.startsWith(servers.runner.origin)), 'No runtime CDN or guest network requests');

@@ -1,10 +1,10 @@
 # Python Regex runner
 
-The first Python use case is CodeFolio's Regex reference: compile/validate a pattern, search for the first match, or inspect up to 100 matches with numbered/named captures. This follows the runner playbook's built-in-operation path. Request strings are passed as arguments to a fixed Python function; they are never interpolated into Python source. General Python script execution, pip packages and CodeFolio migration are separate work.
+The first Python adapter provides Regex operations: compile/validate a pattern, search for the first match, or inspect up to 100 matches with numbered/named captures. This follows the runner playbook's built-in-operation path. Request strings are passed as arguments to a fixed Python function; they are never interpolated into Python source. General Python script execution and pip packages are separate work.
 
 ## Runtime and build
 
-Pyodide **314.0.8**, with CPython **3.14.2**, uses the same core archive and SHA-256 checks as CodeFolio. `install-runtime.sh` verifies the archive and both upstream licenses before extraction. The resulting worker and all runtime assets are served together; no runtime CDN or source-upload endpoint is used.
+Pyodide **314.0.8**, with CPython **3.14.2**, uses a pinned core archive with SHA-256 verification. `install-runtime.sh` verifies the archive and both upstream licenses before extraction. The resulting worker and all runtime assets are served together; no runtime CDN or source-upload endpoint is used.
 
 ```sh
 npm ci
@@ -37,6 +37,6 @@ The common Regex adapter now also supports C# validation using its existing `Reg
 
 `tests/browser/python-regex-smoke.mjs` exercises the actual Wasm runtime under a nested path, at a mobile viewport. It checks lazy loading, first/all/empty matching, Python named and optional groups, supplementary-Unicode offsets, validation, invalid patterns, truncation, warm reuse, deadline and cancellation recovery, loading cancellation and page-close cleanup. CI retains `dist/python-regex-report.json`. Device-specific acceptance remains unverified.
 
-Rollback removes the demo link and Python runtime staging; existing C#/Go/JavaScript examples remain independent. To integrate CodeFolio later, pin the verified TryPane source and preserve its editor, saved cases and platform-specific Regex semantics.
+Rollback removes the demo link and Python runtime staging; existing C#/Go/JavaScript examples remain independent. Hosts should pin the verified TryPane source and preserve their editor, saved cases and platform-specific Regex semantics.
 
-Sources: [Python re](https://docs.python.org/3.14/library/re.html), [Pyodide API](https://pyodide.org/en/314.0.8/usage/api/js-api.html), and CodeFolio's `tools/regex-preview/install-python-runtime.sh` and `wwwroot/python-regex.mjs`.
+Sources: [Python re](https://docs.python.org/3.14/library/re.html), [Pyodide API](https://pyodide.org/en/314.0.8/usage/api/js-api.html). See `install-runtime.sh` and `regex-worker.mjs` for this adapter’s runtime provisioning and protocol.

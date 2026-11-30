@@ -6,4 +6,4 @@ The first passing run was [CI #20](https://github.com/sunstriker2009/sun-trypane
 
 ## Acceptance decision
 
-The owner reported that the manual CodeFolio preview run looked good and waived formal iPhone Safari acceptance. Chromium CI and the manual preview run are the acceptance evidence for the first release. The reported timings describe the CI runner and its local static server. Device timings and mobile performance thresholds were not established.
+A manual host preview run was accepted. Formal iPhone Safari validation was not performed. Chromium CI and the manual preview run are the acceptance evidence for the first release. The reported timings describe the CI runner and its local static server. Device timings and mobile performance thresholds were not established.

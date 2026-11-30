@@ -1,5 +1,11 @@
 /** Browser adapter for the separately hosted JavaScript runner. Editable mode is the public default. */
 import type { RunnerAdapter } from "../runner.js";
+export class JavaScriptRunnerError extends Error {
+  constructor(readonly code: "timeout" | "output-limit" | "runner", message: string) {
+    super(message);
+    this.name = "JavaScriptRunnerError";
+  }
+}
 export interface JavaScriptInput { caseName?: string; source?: string; stdin: string }
 export interface JavaScriptResult {
   exitCode: number;
@@ -30,7 +36,7 @@ export function createJavaScriptAdapter(frameUrl: URL, mode: "fixed" | "editable
         frame.src = frameUrl.href;
         const channel = new MessageChannel();
         let ended = false, bytes = 0, entries = 0;
-        const timer = setTimeout(() => fail("JavaScript runner did not respond."), 15000);
+        const timer = setTimeout(() => fail("JavaScript runner did not respond.", "timeout"), 15000);
         function stop() {
           if (ended) return;
           ended = true;
@@ -39,7 +45,9 @@ export function createJavaScriptAdapter(frameUrl: URL, mode: "fixed" | "editable
           channel.port1.close();
           frame.remove();
         }
-        function fail(message: string) { if (!ended) { stop(); reject(new Error(message)); } }
+        function fail(message: string, code: JavaScriptRunnerError["code"] = "runner") {
+          if (!ended) { stop(); reject(new JavaScriptRunnerError(code, message)); }
+        }
         function abort() {
           if (!ended) { channel.port1.postMessage({ kind: "cancel" }); stop(); reject(signal.reason); }
         }
@@ -52,8 +60,8 @@ export function createJavaScriptAdapter(frameUrl: URL, mode: "fixed" | "editable
           if (data?.kind === "entered") emit({ kind: "progress", text: "Execution started." });
           else if (data?.kind === "output" && ["stdout", "stderr"].includes(data.stream) && typeof data.text === "string" && data.text.length <= 512) {
             bytes += encoder.encode(data.text).length; entries++;
-            if (bytes > 16384 || entries > 100) { fail("Runner output exceeded its bounds."); return; }
-            emit({ kind: data.stream === "stdout" ? "progress" : "diagnostic", text: data.text });
+            if (bytes > 16384 || entries > 100) { fail("Runner output exceeded its bounds.", "output-limit"); return; }
+            emit({ kind: data.stream === "stdout" ? "progress" : "diagnostic", stream: data.stream, text: data.text });
           } else if (data?.kind === "error" && typeof data.message === "string" && data.message.length <= 200) fail(data.message);
           else if (data?.kind === "result") {
             const result = data.result;

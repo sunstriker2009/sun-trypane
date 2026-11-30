@@ -1,6 +1,7 @@
 export interface RunOutput {
   readonly kind: "progress" | "diagnostic";
   readonly text: string;
+  readonly stream?: "stdout" | "stderr";
 }
 
 export interface RunContext {
