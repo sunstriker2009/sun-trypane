@@ -35,7 +35,7 @@ try {
   const run = page.getByRole('button', { name: 'Run', exact: true });
   const status = page.getByRole('status'), result = page.locator('.try-pane__result');
   const cleanup = async () => {
-    for (let i = 0; i < 40 && active.size; i++) await delay(50);
+    for (let i = 0; i < 40 && (active.size || page.frames().length !== 1); i++) await delay(50);
     assert.equal(active.size, 0); assert.equal(page.frames().length, 1);
   };
   const execute = async (code, exit = 0) => {
