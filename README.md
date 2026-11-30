@@ -4,7 +4,17 @@
 ![TryPane by Sun](branding/assets/readme-banner.png)
 <!-- SUN BRANDING END -->
 
-TryPane is an embeddable **Try It** pane for testing code and inspecting results alongside a host editor or reference tool.
+TryPane is a standalone library of reusable components for **bounded, single-file script execution across multiple languages**, with an embeddable **Try It** pane and a programmatic execution API.
+
+## Product scope and distribution goal
+
+The goal is to ship TryPane as an **npm package library** that any compatible application can integrate. Hosts can use the execution API without mounting the pane, or embed the pane alongside their own editor. CodeFolio, Workbench and Playground are intended SUN consumers, not prerequisites or limits on who can use TryPane. Integration must also work in applications outside SUN.
+
+TryPane owns its execution components, adapters and runtime distribution configuration. It must not require another SUN product to be installed, deployed or available to serve Wasm assets. Existing reuse of source and runtime version pins from CodeFolio is implementation provenance, not a product dependency. Hosts may self-host the required runtime assets or configure a compatible isolated runner origin, subject to each adapter's documented requirements.
+
+General execution means user-editable, single-file scripts with explicit supported APIs and bounds on input, output, execution time and memory where enforceable. Each runner must document the scope of its limits. Regex matching and other fixed operations remain useful adapters and examples; they do not define the product's execution boundary.
+
+**Current delivery:** the repository package is private and npm publication is still planned. The v0.1.0 release is a versioned Regex bundle, not the completed general execution library. Language and environment support varies: JavaScript has a hosted editable browser trial; C#, Go and JavaScript have local console prototypes; C# browser execution is a hosting candidate; browser Go checking and Python Regex do not yet provide general script execution. See the [capability baseline and revised roadmap](docs/roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library).
 
 [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
 
