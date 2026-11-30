@@ -8,21 +8,21 @@ TryPane is a standalone library of reusable components for **bounded, single-fil
 
 ## Product scope and distribution goal
 
-The goal is to ship TryPane as an **npm package library** that any compatible application can integrate. Hosts can use the execution API without mounting the pane, or embed the pane alongside their own editor. CodeFolio, Workbench and Playground are intended SUN consumers, not prerequisites or limits on who can use TryPane. Integration must also work in applications outside SUN.
+The goal is to ship TryPane as an **npm package library** that any compatible application can integrate. Hosts can use the execution API without mounting the pane, or embed the pane alongside their own editor. The library targets any compatible application, without requiring a particular host product.
 
-TryPane owns its execution components, adapters and runtime distribution configuration. It must not require another SUN product to be installed, deployed or available to serve Wasm assets. Existing reuse of source and runtime version pins from CodeFolio is implementation provenance, not a product dependency. Hosts may self-host the required runtime assets or configure a compatible isolated runner origin, subject to each adapter's documented requirements.
+TryPane owns its execution components, adapters and runtime distribution configuration. It must not require another product to be installed, deployed or available to serve Wasm assets. Hosts may self-host the required runtime assets or configure a compatible isolated runner origin, subject to each adapter's documented requirements.
 
 General execution means user-editable, single-file scripts with explicit supported APIs and bounds on input, output, execution time and memory where enforceable. Each runner must document the scope of its limits. Regex matching and other fixed operations remain useful adapters and examples; they do not define the product's execution boundary.
 
 **Current delivery:** the repository package is private and npm publication is still planned. The v0.1.0 release is a versioned Regex bundle, not the completed general execution library. Language and environment support varies: JavaScript has a hosted editable browser trial; C#, Go and JavaScript have local console prototypes; C# browser execution is a hosting candidate; browser Go checking and Python Regex do not yet provide general script execution. See the [capability baseline and revised roadmap](docs/roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library).
 
-[Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
+[Script execution API](docs/SCRIPT-EXECUTION.md) · [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
 
 ## Examples by use case
 
 | Use case | Example | Where it runs |
 | --- | --- | --- |
-| Embed TryPane in a host | [C# Regex](https://sunstriker2009.github.io/sun-trypane/demo/regex.html) and [CodeFolio integration](https://sunstriker2009.github.io/sun-codefolio/regex/?trypane=1) | Browser |
+| Embed TryPane in a host | [C# Regex](https://sunstriker2009.github.io/sun-trypane/demo/regex.html) | Browser |
 | Show live progress and diagnostics | [Live batch output](https://sunstriker2009.github.io/sun-trypane/demo/batch.html) | Browser |
 | Check editable C# and see compiler diagnostics | [C# compiler preview](https://sunstriker2009.github.io/sun-trypane/demo/csharp-check.html) | Browser, compilation only |
 | Start a run from host code without mounting a pane | [Programmatic Regex](https://sunstriker2009.github.io/sun-trypane/demo/programmatic.html) and [source](demo/programmatic.ts) | Browser |

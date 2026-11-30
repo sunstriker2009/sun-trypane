@@ -1,6 +1,6 @@
 # PCRE2 Regex runner
 
-This is the next built-in Regex backend for CodeFolio's TryPane migration. It matches and validates raw PCRE2 expressions with `pcre2-wasm` **10.49.3**, using the same package and SHA-256 archive pin as CodeFolio. It follows the runner playbook's fixed-operation path; requests are pattern/text arguments, never executable JavaScript source.
+This is a built-in PCRE2 Regex adapter. It matches and validates raw PCRE2 expressions with `pcre2-wasm` **10.49.3**, with a pinned archive and SHA-256 verification. It follows the runner playbook's fixed-operation path; requests are pattern/text arguments, never executable JavaScript source.
 
 ## Build and run
 
@@ -23,7 +23,7 @@ const adapter = new RegexAdapter(new URL('./dist/browser-pcre2/regex-worker.mjs'
 
 Use with `mountTryPane` or `RunController`. Input is `{ pattern, text, mode }` with `first`, `all` or `validate`. Results use the shared Regex schema with numbered/named captures, nullable unmatched values, UTF-16 indices and `groupNumbers`. The new `limit` status identifies PCRE2 match/depth/heap resource errors; it is distinct from the host's `timeout` and from invalid expressions.
 
-The runner preserves CodeFolio's **UTF-only** compile mode. UTF mode handles Unicode encoding but does not implicitly enable UCP character classes. Use properties such as `\p{L}`, or explicitly request UCP in the pattern when needed. Expressions are raw, without PHP delimiters. PCRE2's empty-match iteration and `\K` behavior come from the upstream iterator and are tested; this is not JavaScript RegExp emulation.
+The runner uses **UTF-only** compile mode. UTF mode handles Unicode encoding but does not implicitly enable UCP character classes. Use properties such as `\p{L}`, or explicitly request UCP in the pattern when needed. Expressions are raw, without PHP delimiters. PCRE2's empty-match iteration and `\K` behavior come from the upstream iterator and are tested; this is not JavaScript RegExp emulation.
 
 The runtime loads on Run. Healthy workers remain warm. Compiled patterns are destroyed in `finally`; ending iteration closes the native iterator's subject buffers. Engine-limit/compile-error results permit reuse. Large capture workloads can exceed the host deadline even when native match limits are set; a real stress case verifies worker termination and a fresh successful run. Cancel, host timeout, startup failure and pane teardown terminate the worker and allow a fresh run.
 
@@ -38,6 +38,6 @@ The runtime loads on Run. Healthy workers remain warm. Compiled patterns are des
 
 `check.mjs` tests the real packaged Wasm operation, including repeated recovery and result bounds. `tests/browser/pcre2-regex-smoke.mjs` tests the staged demo under nested paths at 390×844, with capture inspection, validation, engine limits, reuse, loading cancellation/failure recovery, local-only requests and page-close cleanup. CI retains `dist/pcre2-regex-report.json` with the existing preview artifact. Match execution can complete before a user clicks Cancel; generic active-operation cancellation is also covered by the shared adapter and Python suites; this suite separately forces a real PCRE2 host timeout and recovery.
 
-Rollback removes the PCRE2 demo link and runtime staging. The CodeFolio editor migration, native JavaScript and Go Regex backends remain separate work.
+Rollback removes the PCRE2 demo link and runtime staging. Native JavaScript and Go Regex adapters remain separate work.
 
-Sources: [pcre2-wasm](https://github.com/gudoshnikovn/pcre2-wasm), [PCRE2 API and limits](https://www.pcre.org/current/doc/html/pcre2api.html), and CodeFolio's `tools/regex-preview/install-pcre2-runtime.sh` / `wwwroot/pcre2-regex.mjs`.
+Sources: [pcre2-wasm](https://github.com/gudoshnikovn/pcre2-wasm), [PCRE2 API and limits](https://www.pcre.org/current/doc/html/pcre2api.html). See `install-runtime.sh` and `regex-worker.mjs` for this adapter’s runtime provisioning and protocol.

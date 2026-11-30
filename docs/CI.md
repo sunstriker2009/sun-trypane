@@ -40,4 +40,4 @@ JavaScript checks include UTF-8 stdin and EOF, syntax/runtime diagnostics and UT
 
 Python Regex uses the checksum-pinned Pyodide core and the shared Regex adapter. Main CI builds it, tests its real worker and pane at a nested path, and stages the demo with local runtime assets. `dist/python-regex-report.json` records browser evidence separately from phone acceptance.
 
-PCRE2 Regex uses CodeFolio's checksum-pinned package with embedded Wasm. Main CI verifies the real packaged operation, then tests the staged pane at nested paths and retains `dist/pcre2-regex-report.json`. Engine `limit` results are distinct from host timeouts. Device-specific acceptance remains separate.
+PCRE2 Regex uses the checksum-pinned package with embedded Wasm. Main CI verifies the real packaged operation, then tests the staged pane at nested paths and retains `dist/pcre2-regex-report.json`. Engine `limit` results are distinct from host timeouts. Device-specific acceptance remains separate.

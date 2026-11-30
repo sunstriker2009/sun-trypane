@@ -1,5 +1,5 @@
 import { mountTryPane } from "../../../src/pane.js";
-import { createJavaScriptAdapter } from "../../../src/adapters/javascript.js";
+import { createJavaScriptScriptAdapter } from "../../../src/adapters/javascript-script.js";
 
 const frame = document.querySelector<HTMLMetaElement>('meta[name="runner-frame"]');
 const source = document.querySelector<HTMLTextAreaElement>("#source");
@@ -32,10 +32,18 @@ example?.addEventListener("change", () => {
 });
 
 const unmount = mountTryPane(target, {
-  adapter: createJavaScriptAdapter(new URL(frame.content)), showOutput: true,
-  readInput: () => ({ source: code.value, stdin: input.value }),
-  describeResult: result => result.exitCode === 0 ? "Run complete" : "Run failed. See diagnostics.",
+  adapter: createJavaScriptScriptAdapter(new URL(frame.content)), showOutput: true,
+  readInput: () => ({ language: "javascript", source: code.value, stdin: input.value }),
+  describeResult: result => result.exitCode === null
+    ? `Run failed. ${result.diagnostics[0]?.message ?? "Runner failed"}`
+    : result.exitCode === 0 ? "Run complete" : "Run failed. See diagnostics.",
   renderResult(result, element) {
+    if (result.exitCode === null) {
+      const diagnostic = document.createElement("p");
+      diagnostic.textContent = result.diagnostics[0]?.message ?? "Runner failed";
+      element.append(diagnostic);
+      return;
+    }
     const summary = document.createElement("p"); summary.textContent = `Exit code: ${result.exitCode}${result.truncated ? " · Output truncated" : ""}`;
     element.append(summary);
     for (const stream of ["stdout", "stderr"] as const) {

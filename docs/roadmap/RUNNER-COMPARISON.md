@@ -1,6 +1,6 @@
 # Runner comparison and next milestone
 
-TryPane 0.1.0 embeds a precompiled C# Regex operation. The host supplies the input and renders structured results such as match ranges and named captures. The pane manages Run, Cancel, and status. Its current adapter returns one final result per run. CodeFolio uses this model to keep its pattern library, examples, and saved cases in the host.
+TryPane 0.1.0 embeds a precompiled C# Regex operation. The host supplies the input and renders structured results such as match ranges and named captures. The pane manages Run, Cancel, and status. Its current adapter returns one final result per run. Hosts can retain their pattern libraries, examples and saved cases independently.
 
 ## Browser runner comparison
 

@@ -1,6 +1,8 @@
 # Embed the JavaScript runner
 
-The browser adapter is `src/adapters/javascript.ts`, compiled to `dist/src/adapters/javascript.js`. It uses the same `RunnerAdapter` contract as Regex and supports mounted controls or `RunController`. The [live demo](https://sunstriker2009.github.io/sun-trypane/previews/javascript/) uses this module directly.
+New script integrations should use `createJavaScriptScriptAdapter` from `src/adapters/javascript-script.ts` and the [script execution contract](SCRIPT-EXECUTION.md). The preview uses that typed wrapper with explicit language, capabilities and script outcomes. It supports mounted controls and programmatic `RunController` calls.
+
+The original `createJavaScriptAdapter` in `src/adapters/javascript.ts` remains compatible. The examples below document that lower-level API; use the script guide for the new request/result contract.
 
 ## Source and deployment
 
