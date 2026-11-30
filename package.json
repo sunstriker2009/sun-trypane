@@ -1,16 +1,69 @@
 {
   "name": "sun-trypane",
-  "version": "0.1.0",
+  "version": "0.2.0-dev.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test"
+    "test": "npm run build && node --test",
+    "prepack": "npm run build",
+    "test:package": "node tools/package-consumer-smoke.mjs"
   },
   "devDependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "esbuild": "0.28.2",
     "quickjs-emscripten-core": "0.32.0",
     "typescript": "5.9.3"
-  }
+  },
+  "description": "Reusable controls and execution APIs for bounded single-file scripts.",
+  "license": "UNLICENSED",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "sideEffects": [
+    "./src/pane.css"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sunstriker2009/sun-trypane.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./core": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./pane": {
+      "types": "./dist/src/pane.d.ts",
+      "import": "./dist/src/pane.js"
+    },
+    "./adapters/javascript": {
+      "types": "./dist/src/adapters/javascript-script.d.ts",
+      "import": "./dist/src/adapters/javascript-script.js"
+    },
+    "./adapters/regex": {
+      "types": "./dist/src/adapters/regex.d.ts",
+      "import": "./dist/src/adapters/regex.js"
+    },
+    "./styles.css": "./src/pane.css"
+  },
+  "bin": {
+    "trypane-runtime-manifest": "./tools/runtime-manifest-cli.mjs"
+  },
+  "files": [
+    "dist/src/**/*.js",
+    "dist/src/**/*.d.ts",
+    "src/pane.css",
+    "tools/runtime-manifest.mjs",
+    "tools/runtime-manifest-cli.mjs",
+    "docs/PACKAGE-CANDIDATE.md",
+    "docs/SCRIPT-EXECUTION.md",
+    "docs/RUNTIME-DISTRIBUTION.md",
+    "NOTICE.md"
+  ]
 }

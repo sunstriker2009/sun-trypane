@@ -1,6 +1,6 @@
 # Script execution contract
 
-TryPane provides a source-level TypeScript contract for bounded, single-file scripts. The first implementation is `createJavaScriptScriptAdapter` in `src/adapters/javascript-script.ts`. Public types are in `src/script.ts`. The [runtime distribution contract](RUNTIME-DISTRIBUTION.md) defines independent provisioning; npm exports and uniform runtime manifests follow with the package candidate; the examples below use compiled repository modules.
+TryPane provides a source-level TypeScript contract for bounded, single-file scripts. The first implementation is `createJavaScriptScriptAdapter` in `src/adapters/javascript-script.ts`. Public types are in `src/script.ts`. The [runtime distribution contract](RUNTIME-DISTRIBUTION.md) defines independent provisioning; the [package candidate](PACKAGE-CANDIDATE.md) supplies public npm exports and provisioning manifest tooling. The examples below retain the compiled repository paths for source-pinned consumers.
 
 ## Requests and capabilities
 

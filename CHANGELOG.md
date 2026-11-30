@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-dev.0 (private candidate)
+
+- Public ESM core, pane and adapter exports with TypeScript declarations and optional scoped styles.
+- Runtime manifest provisioning CLI with asset integrity and explicit compatibility checks.
+- Clean tarball installation and standalone JavaScript runtime consumption proof; registry publication remains disabled.
+
 ## 0.1.0
 
 - Embeddable TypeScript pane with host-owned input, run status, cancellation, and result rendering.

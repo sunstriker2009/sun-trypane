@@ -25,6 +25,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/trypane-js-pages"
           bash prototype/browser-javascript/editable/stage-public.sh "$RUNNER_TEMP/trypane-js-pages"
       - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Verify the installed npm candidate and standalone runtime
+        run: |
+          if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) npm run test:package
+          else
+            npx playwright install chromium --with-deps
+            npm run test:package
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trypane-npm-candidate
+          path: |
+            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-javascript-runtime-candidate.tar.gz
+            dist/package/trypane-javascript-runtime-candidate.tar.gz.sha256
+            dist/package-consumer-report.json
+          if-no-files-found: error
       - name: Verify the candidate with the live Sites runtime
         env:
           TRYPANE_JS_HOST_ROOT: ${{ runner.temp }}/trypane-js-pages/previews/javascript

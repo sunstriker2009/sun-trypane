@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="runner-frame" content="__RUNNER_FRAME__">
+<title>TryPane package consumer</title>
+<link rel="stylesheet" href="demo.css">
+<main>
+  <h1>Single-file script example</h1>
+  <label for="source">JavaScript source</label>
+  <textarea id="source">console.log(JSON.parse(readAll()).reduce((a,b)=>a+b,0)); console.error('done');</textarea>
+  <label for="stdin">Preset input</label>
+  <textarea id="stdin">[10,12,20]</textarea>
+  <div id="pane"></div>
+  <button id="programmatic">Run through API</button>
+  <button id="cancel-api">Cancel API run</button>
+  <p id="api-status" aria-live="polite">Ready</p>
+  <pre id="api-result"></pre>
+</main>
+<script type="module" src="dist/prototype/browser-javascript/editable/editor.js"></script>
