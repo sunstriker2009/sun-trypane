@@ -14,9 +14,9 @@ TryPane owns its execution components, adapters and runtime distribution configu
 
 General execution means user-editable, single-file scripts with explicit supported APIs and bounds on input, output, execution time and memory where enforceable. Each runner must document the scope of its limits. Regex matching and other fixed operations remain useful adapters and examples; they do not define the product's execution boundary.
 
-**Current delivery:** the private 0.2.0-dev.0 npm candidate can be packed and installed from a tarball; registry publication is still planned. The v0.1.0 release is a versioned Regex bundle, not the completed general execution library. Language and environment support varies: JavaScript has a hosted editable browser trial; C#, Go and JavaScript have local console prototypes; C# browser execution has a deployed runtime with a hosted editor under verification; browser Go checking and Python Regex do not yet provide general script execution. See the [capability baseline and revised roadmap](docs/roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library).
+**Current delivery:** the private 0.2.0-dev.0 npm candidate can be packed and installed from a tarball; registry publication is still planned. The v0.1.0 release is a versioned Regex bundle, not the completed general execution library. Language and environment support varies: JavaScript has a hosted editable browser trial; C#, Go and JavaScript have local console prototypes; C# browser execution has an isolated HTTPS trial with candidate CI verification; browser Go checking and Python Regex do not yet provide general script execution. See the [capability baseline and revised roadmap](docs/roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library).
 
-[JavaScript runner](docs/JAVASCRIPT-RUNNER.md) · [npm package candidate](docs/PACKAGE-CANDIDATE.md) · [Script execution API](docs/SCRIPT-EXECUTION.md) · [Runtime distribution](docs/RUNTIME-DISTRIBUTION.md) · [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
+[JavaScript runner](docs/JAVASCRIPT-RUNNER.md) · [C# runners](docs/CSHARP-RUNNER.md) · [npm package candidate](docs/PACKAGE-CANDIDATE.md) · [Script execution API](docs/SCRIPT-EXECUTION.md) · [Runtime distribution](docs/RUNTIME-DISTRIBUTION.md) · [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
 
 ## Examples by use case
 
@@ -26,6 +26,7 @@ General execution means user-editable, single-file scripts with explicit support
 | Show live progress and diagnostics | [Live batch output](https://sunstriker2009.github.io/sun-trypane/demo/batch.html) | Browser |
 | Check editable C# and see compiler diagnostics | [C# compiler preview](https://sunstriker2009.github.io/sun-trypane/demo/csharp-check.html) | Browser, compilation only |
 | Start a run from host code without mounting a pane | [Programmatic Regex](https://sunstriker2009.github.io/sun-trypane/demo/programmatic.html) and [source](demo/programmatic.ts) | Browser |
+| Run editable C# in the browser | [C# script runner](https://sunstriker2009.github.io/sun-trypane/previews/csharp/) | Browser; isolated .NET/Roslyn runtime and preset input |
 | Run editable C# through an editor or script | [Local C# editor and CLI](prototype/csharp/README.md) | Local Docker |
 | Compact JSON with Go on a static site | [Go JSON compactor](https://sunstriker2009.github.io/sun-trypane/demo/go-json.html) | Browser |
 | Check Go syntax and preview formatting | [Go source checker](https://sunstriker2009.github.io/sun-trypane/demo/go-check.html) | Browser |
