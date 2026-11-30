@@ -69,3 +69,17 @@ test('cancellation during a run discards the old worker and result', async () =>
   await retry;
   adapter.dispose();
 });
+
+test('supports engine-neutral pattern validation without matching text', async () => {
+  const { adapter, workers } = setup();
+  const context = { id: 21, signal: new AbortController().signal };
+  const loading = adapter.load(context);
+  workers[0].respond({ status: 'ready' });
+  await loading;
+  const operation = { pattern: '(?P<word>\\w+)', text: '', mode: 'validate' };
+  const execution = adapter.run(operation, context);
+  assert.deepEqual(workers[0].messages, [{ id: 21, ...operation }]);
+  workers[0].respond({ id: 21, result: { status: 'valid' } });
+  assert.deepEqual(await execution, { status: 'valid' });
+  adapter.dispose();
+});

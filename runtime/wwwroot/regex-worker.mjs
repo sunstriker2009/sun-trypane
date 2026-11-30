@@ -6,6 +6,11 @@ try {
 
   self.addEventListener('message', ({ data }) => {
     try {
+      if (data.mode === 'validate') {
+        const message = RegexRunner.Validate(data.pattern);
+        self.postMessage({ id: data.id, result: message ? { status: 'invalid', message } : { status: 'valid' } });
+        return;
+      }
       const limit = data.mode === 'all' ? 101 : 1;
       const result = JSON.parse(RegexRunner.Test(data.pattern, data.text, limit));
       if (result.matches?.length > 100) {

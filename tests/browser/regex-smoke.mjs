@@ -67,6 +67,7 @@ try {
     assert.equal(await page.getByRole('link', { name: 'Live batch output' }).getAttribute('href'), 'demo/batch.html');
     assert.equal(await page.getByRole('link', { name: 'C# compiler preview' }).getAttribute('href'), 'demo/csharp-check.html');
     assert.equal(await page.getByRole('link', { name: 'JavaScript runner', exact: true }).getAttribute('href'), 'previews/javascript/');
+    assert.equal(await page.getByRole('link', { name: 'Python Regex', exact: true }).getAttribute('href'), 'demo/python-regex.html');
   }
   await page.goto(url);
 
@@ -187,6 +188,20 @@ try {
   assert.equal(await summary.count(), 0);
   assert.equal(await batchStatus.textContent(), 'Ready');
 
+  const validation = await page.evaluate(async () => {
+    const { RegexAdapter } = await import(new URL('../dist/src/adapters/regex.js', location.href));
+    const adapter = new RegexAdapter(new URL('../dist/runtime/wwwroot/regex-worker.mjs', location.href));
+    const context = { id: 801, signal: new AbortController().signal, emit() {} };
+    try {
+      await adapter.load(context);
+      const valid = await adapter.run({ pattern: '(?<word>\\w+)', text: '', mode: 'validate' }, context);
+      const invalid = await adapter.run({ pattern: '(', text: '', mode: 'validate' }, { ...context, id: 802 });
+      return { valid, invalid };
+    } finally { adapter.dispose(); }
+  });
+  assert.equal(validation.valid.status, 'valid');
+  assert.equal(validation.invalid.status, 'invalid');
+
   const report = {
     browser: await browser.version(),
     viewport: '390x844 Chromium',
@@ -195,7 +210,7 @@ try {
     warmMs,
     runtimeBytes,
     runtimeRequests: assetCount,
-    checked: ['keyboard', 'status', 'capture inspection', 'bounded output', 'timeout recovery', 'cancel during load', 'input preservation', 'nested asset paths'],
+    checked: ['keyboard', 'status', 'capture inspection', 'bounded output', 'timeout recovery', 'cancel during load', 'input preservation', 'nested asset paths', 'C# pattern validation'],
   };
   await writeFile('dist/m2-browser-measurements.json', JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report));

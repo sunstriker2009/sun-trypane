@@ -54,6 +54,14 @@ Use the [runner playbook](../operations/RUNNER-PLAYBOOK.md) to plan and verify s
 
 The local console runner and isolated QuickJS browser rehearsal are complete. The owner accepted the public hosted trial on its separate runtime origin. Device-specific measurements remain unrecorded. Node built-ins are not browser APIs.
 
+
+## Python runner
+
+| Milestone | Deliverable | Exit criteria | State |
+| --- | --- | --- | --- |
+| M34 · Python Regex operation | Run CPython re in a browser worker using CodeFolio's pinned Pyodide core. | Verify validation, first/all matches, named/optional groups, empty matches, UTF-16 offsets, bounds, deadlines and worker recovery. | [Built-in operation](../../prototype/browser-python/README.md); general script execution is separate. |
+| M35 · Python Regex pane | Connect the shared Regex adapter, register the demo and stage local runtime assets. | Check exact staged paths, lazy loading, mobile layout, cancellation, cleanup and existing runner regressions. | [Python Regex demo](https://sunstriker2009.github.io/sun-trypane/demo/python-regex.html); device-specific acceptance unverified. |
+
 ## Go phone acceptance and demo listing
 
 The owner accepted the Chrome/iPhone and Safari trial on November 28, 2026. The [acceptance record](../operations/GO-PHONE-ACCEPTANCE.md) distinguishes measured outcomes from unverified download, cache and memory conditions. The checker is listed separately from syntax/formatting, retaining its supported import set and tested URL. Editable Go browser execution remains a separate milestone.
