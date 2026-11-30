@@ -4,7 +4,7 @@ TryPane's execution library and its language runtimes are independently provisio
 
 ## Distribution decisions
 
-- Ship an ESM npm library with TypeScript declarations and explicit entry points for the controller, optional pane/styles and individual adapters. Importing the controller or pane must not import a language runtime. Exact npm name/ownership and export paths are finalized with the package candidate; current repository paths are not promises of npm export names.
+- Ship an ESM npm library with TypeScript declarations and explicit entry points for the controller, optional pane/styles and individual adapters. Importing the controller or pane must not import a language runtime. The [package candidate](PACKAGE-CANDIDATE.md) defines public export paths. Registry name ownership remains a publication prerequisite; the candidate stays private.
 - Distribute heavy workers, Wasm, compiler metadata and engine support files as separate, versioned static runtime archives. The first candidate uses release/build artifacts rather than adding a required npm dependency for every language. Later runtime npm packages may be evaluated separately.
 - Hosts explicitly select and configure an adapter. Runtime loading begins on a run; the library must not prefetch all languages, silently fetch from a public CDN or fall back to a different engine. Consumers may deliberately preload a selected runner as a later optional feature.
 - Runtime archives contain all assets needed by their advertised capability, including licenses and version/provenance metadata. Build-time engine downloads are allowed with pinned versions and integrity verification. Normal execution uses the provisioned files; it does not fetch packages or upload source to a compilation endpoint.
@@ -49,11 +49,11 @@ Do not mix files from different bundles. Keep the .NET framework directory next 
 | PCRE2 Regex operation | [Builder](../prototype/browser-pcre2/build.sh); [installer](../prototype/browser-pcre2/install-runtime.sh) | regex-worker.mjs, operation.mjs, VERSIONS.json and complete installed _pcre2/10.49.3/ package subset, including LICENSE/NOTICE. Wasm is embedded in dist/pcre2.js; no separate Wasm fetch is needed. |
 | Go operations/checkers | [Operations build](../prototype/browser-go/build.sh); [checker package](../prototype/browser-go/typecheck/package.sh) | Matching Go Wasm/wasm_exec.js, workers and required compiled host files. Type-checker archive also has sdk.txt and SOURCE-COMMIT.txt. Preserve its nested worker path and embedded compiler metadata. This does not provide editable browser Go execution. |
 
-These formats remain supported at their documented source pins. They do not yet implement one common runtime manifest. The npm candidate must add the manifest below and map each advertised bundle to it; do not change existing package consumers silently. Full asset hashes, uniform license inventories and compatible-library ranges are not currently supplied by every builder.
+These formats remain supported at their documented source pins. The npm candidate adds a common manifest and provisioning CLI for its editable JavaScript runtime. Mapping every historical builder to that manifest remains per-runner work; existing source-pinned consumers are unchanged. Full inventories and compatible-library metadata are not supplied by every historical builder.
 
 ## Runtime manifest target
 
-M41 will implement a machine-readable runtime manifest and verify it from the packed consumer. This section specifies its fields; no current adapter automatically reads this manifest, verifies every fetched asset or negotiates protocol compatibility from it.
+The package candidate implements a machine-readable runtime manifest and verifies it from the packed consumer. This section specifies its fields; browser adapters do not automatically read this manifest, verify every fetched asset or negotiate protocol compatibility from it.
 
 | Field | Contract |
 | --- | --- |
@@ -101,4 +101,4 @@ For the current JavaScript adapter the host has a 15-second overall request dead
 
 This contract selects separate runtime archives and explicit URL configuration, documents the existing provisionable bundles and establishes the manifest/compatibility requirements for M41. A clean extracted JavaScript candidate contains both host and runtime, their compiled imports, Wasm, source marker and license/version records; it has no dependency on an external application repository. Existing CI verifies this archive on separate test origins and against the current hosted runtime.
 
-M41 implements npm exports, portable manifests/integrity tooling and installation into a clean consumer. M42–M45 productize language-specific runners; M46 provides independent consumer acceptance for each claimed release combination. This design does not publish an npm package, create a hosted runtime service or broaden the capabilities of an operation-only bundle.
+M41 delivers npm exports, portable manifest/integrity tooling and the clean JavaScript package-consumer proof. M42–M45 productize language-specific runners; M46 provides independent consumer acceptance for each claimed release combination. This design does not publish an npm package, create a hosted runtime service or broaden the capabilities of an operation-only bundle.
