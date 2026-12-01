@@ -1,0 +1,17 @@
+import { build } from 'esbuild';
+import { readFile,writeFile,mkdir,copyFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { disableNestedWorkers } from './disable-workers.mjs';
+import { capPythonMemory } from './memory.mjs';
+const output='dist/python-editable-runtime', runtime='dist/browser-python/_python/314.0.8';
+await mkdir(output,{recursive:true});
+await build({entryPoints:['prototype/browser-python/editable/worker.entry.mjs'],outfile:output+'/worker.mjs',bundle:true,platform:'browser',format:'iife',target:'es2022',minify:true,banner:{js:'('+disableNestedWorkers.toString()+')();'},external:['node:*','ws'],define:{'import.meta.url':'"https://trypane.invalid/python/worker.mjs"'}});
+const original=await readFile(runtime+'/pyodide.asm.wasm'),capped=capPythonMemory(original);
+await writeFile(output+'/python.wasm',capped);
+for(const file of ['python_stdlib.zip','pyodide-lock.json','LICENSE.pyodide','LICENSE.cpython'])await copyFile(runtime+'/'+file,output+'/'+file);
+for(const file of ['frame.html','frame.mjs'])await copyFile('prototype/browser-python/editable/'+file,output+'/'+file);
+await copyFile('docs/PYTHON-BROWSER.md',output+'/HOSTING.md');
+const frameScriptIntegrity='sha256-'+createHash('sha256').update(await readFile(output+'/frame.mjs')).digest('base64');
+await writeFile(output+'/frame.html',(await readFile(output+'/frame.html','utf8')).replace('__FRAME_SCRIPT_INTEGRITY__',frameScriptIntegrity));
+await writeFile(output+'/VERSIONS.json',JSON.stringify({pyodide:'314.0.8',cpython:'3.14.2',sourceCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),wasmMemoryBytes:268435456,frameScriptIntegrity,originalWasmSha256:createHash('sha256').update(original).digest('hex'),cappedWasmSha256:createHash('sha256').update(capped).digest('hex'),scope:'Wasm linear memory only; host JS and browser allocations are not capped.'},null,2)+'\n');

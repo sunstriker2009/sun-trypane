@@ -45,3 +45,7 @@ PCRE2 Regex uses the checksum-pinned package with embedded Wasm. Main CI verifie
 ## Python local execution candidate
 
 The shared local-runner workflow supports Python alongside C#, Go and JavaScript. Python changes select its CLI/container, loopback editor and clean installed-package API/pane checks; shared adapter or package changes run all four language suites. Python uses the version-pinned CPython image and verifies its runtime version. CI retains `python-local-package-candidate` with the exact npm tarball, independent CLI runtime/manifest/checksum and consumer report. Chromium checks a loopback pane; this does not establish editable browser Python support.
+
+## Isolated browser Python candidate
+
+The CI `python-browser-candidate` job builds the pinned Pyodide core with a scoped Wasm memory derivative, then runs `tools/python-browser-package-smoke.mjs` against the installed npm API/pane and an exact extracted runtime archive. It verifies editable scripts, diagnostics/input/streams/limits, opaque storage, private completion/forgery handling, disabled nested worker constructors, CSP network blocking, active/loading cancellation, teardown and recovery. Repository validation depends on this job and fails explicitly if it fails or is skipped. The retained artifact contains the exact npm package, separate runtime and host/runner candidates, checksums and report. No Python Pages editor or runtime deployment is added by this job.

@@ -1,6 +1,6 @@
 # Python single-file runner
 
-The private npm candidate exports a **local CPython 3.14.2** script adapter. It runs one edited Python file with preset UTF-8 stdin through an independently provisioned Docker CLI. Both `RunController` and the optional pane can use it. Browser Python currently supports the fixed Regex operation only; this local delivery does not enable editable Pyodide on the public site.
+The private npm candidate exports a **local CPython 3.14.2** script adapter. It runs one edited Python file with preset UTF-8 stdin through an independently provisioned Docker CLI. Both `RunController` and the optional pane can use it. The candidate also exports an isolated browser adapter, verified through a clean installed-package consumer. The public Python demo still supports the fixed Regex operation only; the editable runtime has not been deployed.
 
 ## Provision and run
 
@@ -66,7 +66,17 @@ The [existing Pyodide Regex worker](../prototype/browser-python/README.md) passe
 
 Inference for editable execution: arbitrary Python in that same-origin worker could reach worker networking, messaging, storage and JavaScript runtime objects. Removing one import name or one global is not a proven isolation boundary. The Regex worker's ready/result channel and same-origin policy must not be reused as an editable-source security claim.
 
-Before a browser library runner or editable hosting candidate is delivered, prove a separate credential-free runner origin with exact parent/origin gates, frame and worker CSP, no application storage/cookies, blocked external network/nested workers, a host-owned private completion channel resistant to guest message forgery, independent deadlines/cancel/teardown and clean fresh runs. Verify the Pyodide-to-JavaScript escape probes against the exact staged assets; define the actual Wasm memory maximum and total-memory limitations. Preserve the current Regex path independently. No browser adapter/export, hosted Python editor, additional origin or npm registry publication is introduced by this local delivery. Those remain explicit M44 work.
+The [isolated browser candidate](PYTHON-BROWSER.md) implements this separate proof. `sun-trypane/adapters/python` exports `createPythonScriptAdapter(frameUrl)` and `pythonBrowserCapabilities`; it is usable with `RunController` or `mountTryPane` from a clean installed tarball. Runtime assets are provisioned independently and loaded lazily with CORS/credentials omitted. The opaque frame validates the exact application origin and owns its private port, per-run worker key and external timer. The worker receives preloaded runtime bytes, keeps guest FFI inside its opaque realm, and runs with network blocked and nested worker constructors removed before runtime startup. Each run gets fresh globals/filesystem/worker state. The historical Regex path is unchanged.
+
+```js
+import { createPythonScriptAdapter } from 'sun-trypane/adapters/python';
+const adapter = createPythonScriptAdapter(new URL('https://your-isolated-runtime.example/v1/frame.html'));
+// Give adapter to RunController or mountTryPane; requests use language: 'python'.
+```
+
+The browser path allows 8 KiB source, 4 KiB preset stdin and 16 KiB combined output, measured in UTF-8, with at most 100 output chunks. It syntax-checks before execution, distinguishes compilation/execution diagnostics and supports ordinary exit codes, stdout/stderr and exact preset input/EOF. Startup/compilation, execution and complete-request deadlines are 45/2/60 seconds. A derivative interpreter Wasm maximum of 256 MiB is enforced and tested; **this does not cap JavaScript, other Wasm allocations or total browser/process memory**. Targeted guest-escape and recovery probes are evidence for this candidate, not a general security audit. JavaScript FFI remains available inside the guest worker. Synchronous execution does not await background async work, external packages are unavailable and Pyodide's standard-library/OS capabilities differ from desktop Python.
+
+The [hosting guide](PYTHON-BROWSER.md) specifies exact CSP/CORS/origin gates, the classic bundled blob worker, constructor-removal scope, runtime memory provenance, manifests, setup and rollback. CI retains the exact npm tarball, standalone runtime/checksum, separate host/runner candidate/checksum and installed API/pane report. Local and CI browser evidence remain distinct from hosted HTTPS and phone acceptance. New Python hosting and npm registry publication require separate approval; this candidate does not change deployed origins.
 
 ## Rollback
 
