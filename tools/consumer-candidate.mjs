@@ -25,7 +25,7 @@ export async function prepareConsumer(scriptPath='consumer.js') {
   return {root,host,archive,identity:{package:packed.filename,version:packed.version,packageSha256,sourceCommit:run('git',['rev-parse','HEAD']).trim(),platform:process.platform,node:process.version},cleanup:()=>rm(root,{recursive:true,force:true})};
  }catch(error){await rm(root,{recursive:true,force:true});throw error;}
 }
-export const sample=(language)=>language==='javascript'?{source:'console.log(JSON.parse(readAll()).reduce((a,b)=>a+b,0));',stdin:'[10,12,20]'}:language==='python'?{source:'import json,sys\nprint(sum(json.load(sys.stdin)))',stdin:'[10,12,20]'}:language==='csharp'?{source:'Console.WriteLine(int.Parse(Console.ReadLine()!)+int.Parse(Console.ReadLine()!));',stdin:'19\n23'}:{source:'package main\nimport("encoding/json";"fmt";"os")\nfunc main(){var a []int;json.NewDecoder(os.Stdin).Decode(&a);s:=0;for _,v:=range a{s+=v};fmt.Println(s)}',stdin:'[10,12,20]'};
+export const sample=(language,environment='local')=>language==='javascript'?{source:'console.log(JSON.parse(readAll()).reduce((a,b)=>a+b,0));',stdin:'[10,12,20]'}:language==='python'?{source:'import json,sys\nprint(sum(json.load(sys.stdin)))',stdin:'[10,12,20]'}:language==='csharp'&&environment==='browser'?{source:'Console.WriteLine(Console.ReadLine()=="sum" ? 19+23 : -1);',stdin:'sum'}:language==='csharp'?{source:'Console.WriteLine(int.Parse(Console.ReadLine()!)+int.Parse(Console.ReadLine()!));',stdin:'19\n23'}:{source:'package main\nimport("encoding/json";"fmt";"os")\nfunc main(){var a []int;json.NewDecoder(os.Stdin).Decode(&a);s:=0;for _,v:=range a{s+=v};fmt.Println(s)}',stdin:'[10,12,20]'};
 export const badSource=(language)=>language==='javascript'?'throw new Error("consumer failure")':language==='python'?'x = ;':language==='csharp'?'Console.WriteLine(unknown);':'package main\nfunc main(){missing()}';
 export const loopSource=(language)=>language==='javascript'?'console.log("Running");while(true){}':language==='python'?'print("Running",flush=True)\nwhile True: pass':language==='csharp'?'Console.WriteLine("Running");while(true){}':'package main\nimport("fmt";"time")\nfunc main(){fmt.Println("Running");time.Sleep(time.Hour)}';
 export async function exerciseConsumer(page,choice,cleanup) {
@@ -37,7 +37,7 @@ export async function exerciseConsumer(page,choice,cleanup) {
   await page.locator('#source').fill(source);await page.locator('#stdin').fill(stdin);const start=performance.now();
   if(mode==='api'){await page.locator('#programmatic').click();await page.locator('#api-status').getByText('succeeded',{exact:true}).waitFor();}
   else{await pane.getByRole('button',{name:'Run',exact:true}).click();await pane.getByRole('status').getByText(outcome,{exact:true}).waitFor();}
-  const result=JSON.parse(await(mode==='api'?page.locator('#api-result'):pane.locator('.try-pane__result')).textContent());assert.equal(result.outcome,outcome,choice.id);await cleanup();return {result,observedMs:performance.now()-start};
+  const result=JSON.parse(await(mode==='api'?page.locator('#api-result'):pane.locator('.try-pane__result')).textContent());assert.equal(result.outcome,outcome,choice.id+': '+JSON.stringify(result));await cleanup();return {result,observedMs:performance.now()-start};
  }
  for(const mode of ['api','pane']){
   const first=await execute(mode,choice.source,choice.stdin,'completed');assert.equal(first.result.stdout,'42\n');

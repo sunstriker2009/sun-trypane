@@ -23,7 +23,7 @@ try {
   run(process.execPath,[join(candidate.host,'node_modules/sun-trypane/tools/runtime-manifest-cli.mjs'),'verify',runtime,expectations]);
   runtimeIdentity=JSON.parse(await readFile(join(runtime,'runtime-manifest.json'),'utf8'));
  }
- const choice={id:language+'-browser',language,mode:'browser',frameUrl,...sample(language)};
+ const choice={id:language+'-browser',language,mode:'browser',frameUrl,...sample(language,'browser')};
  await writeFile(join(candidate.host,'consumer-config.json'),JSON.stringify({runners:[{...choice,source:'',stdin:''}]}));
  browser=await chromium.launch({...(process.env.TRYPANE_CHROME_PATH?{executablePath:process.env.TRYPANE_CHROME_PATH}:{}),args:['--no-sandbox']});
  const context=await browser.newContext({viewport:{width:390,height:844}});
@@ -37,7 +37,17 @@ try {
  page.on('worker',w=>{workers++;active.add(w);w.on('close',()=>active.delete(w));});page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.waitForFunction(()=>document.documentElement.dataset.consumerReady==='true');assert.equal(workers,0,'Runtime is lazy.');assert.equal(page.frames().length,1,'No runtime iframe before Run.');
  const cleanup=async()=>{await page.waitForFunction(()=>!document.querySelector('iframe'));for(let i=0;i<100&&(active.size||page.frames().length!==1);i++)await new Promise(r=>setTimeout(r,50));assert.equal(active.size,0);assert.equal(page.frames().length,1);};
- const result=await exerciseConsumer(page,choice,cleanup);assert.deepEqual(errors,[]);
+ const result=await exerciseConsumer(page,choice,cleanup);
+ if(language==='csharp'){
+  // The existing trimmed HTTPS runtime compiles this framework call but cannot invoke it.
+  // Keep the measured compatibility gap visible rather than treating references as full .NET support.
+  const probe=sample('csharp');await page.locator('#source').fill(probe.source);await page.locator('#stdin').fill(probe.stdin);
+  await page.locator('#programmatic').click();await page.locator('#api-status').getByText('succeeded',{exact:true}).waitFor();
+  const observed=JSON.parse(await page.locator('#api-result').textContent());assert.equal(observed.outcome,'script-error',JSON.stringify(observed));await cleanup();
+  result.compatibilityObservations=[{source:probe.source,stdin:probe.stdin,result:observed,scope:'Existing trimmed HTTPS runtime; compilation references do not guarantee all framework methods survive trimming.'}];
+  result.limitations.push('Numeric parsing probe compiles but reports an invocation exception on the existing trimmed HTTPS runtime.');
+ }
+ assert.deepEqual(errors,[]);
  await writeFile(`dist/consumer-acceptance-${language}-browser.json`,JSON.stringify({schemaVersion:1,identity:candidate.identity,browser:await browser.version(),viewport:'390x844',runtimeIdentity,provisioning:language==='csharp'?'Configured existing static HTTPS runtime; independent installed app is fulfilled at its permitted origin, not deployed.':'Independently extracted runtime on a separate loopback origin.',runners:[result]},null,2)+'\n');
  console.log({runner:choice.id,...candidate.identity,browser:await browser.version(),checks:result.checks,observations:result.observations});
 }finally{await browser?.close();await servers?.close();await candidate.cleanup();}

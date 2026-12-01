@@ -11,6 +11,8 @@ M46 uses a small application installed outside the repository from `npm pack`. I
 | Python | Local Node/Docker | `sun-trypane/adapters/python-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
 | Go | Local Node/Docker | `sun-trypane/adapters/go-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
 
+C# browser acceptance is limited to the existing trimmed runtime. A separate numeric-parsing probe compiles but reports a generic invocation exception; the inner cause is unavailable. The report retains this result, while the supported sample uses input-driven conditional arithmetic. Framework reference availability does not establish full method compatibility. See the [C# guide](CSHARP-RUNNER.md).
+
 Browser Go remains unsupported because of the [compiler/filesystem blocker](GO-RUNNER.md). The local JavaScript CLI is a prototype, without a general library adapter claim. Regex operations, compilation-only tools and type checkers retain their separate contracts. The package remains private and unpublished.
 
 ## Reproduce the checks
