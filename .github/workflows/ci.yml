@@ -89,8 +89,41 @@ jobs:
           path: dist/csharp-hosted-report.json
           if-no-files-found: error
 
+  python-browser-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build the pinned isolated Python runtime
+        run: |
+          npm run build
+          bash prototype/browser-python/build.sh
+          node prototype/browser-python/editable/build.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Verify the installed Python browser API, pane and execution boundary
+        run: |
+          if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node tools/python-browser-package-smoke.mjs
+          else
+            npx playwright install chromium --with-deps
+            node tools/python-browser-package-smoke.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-browser-package-candidate
+          path: |
+            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-python-browser-*.tar.gz*
+            dist/python-browser-package-report.json
+          if-no-files-found: error
+
   repository-validation:
-    needs: [javascript-hosted-candidate, csharp-hosted-candidate]
+    needs: [javascript-hosted-candidate, csharp-hosted-candidate, python-browser-candidate]
     if: ${{ always() }}
     outputs:
       pages-source: ${{ steps.pages.outputs.source }}
@@ -101,9 +134,9 @@ jobs:
       pages: read
     steps:
       - name: Require the hosted candidate to pass
-        if: needs.javascript-hosted-candidate.result != 'success' || needs.csharp-hosted-candidate.result != 'success'
+        if: needs.javascript-hosted-candidate.result != 'success' || needs.csharp-hosted-candidate.result != 'success' || needs.python-browser-candidate.result != 'success'
         run: |
-          echo 'Hosted script validation did not pass.'
+          echo 'Script candidate validation did not pass.'
           exit 1
       - uses: actions/checkout@v4
       - name: Validate repository foundation

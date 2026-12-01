@@ -88,3 +88,7 @@ The npm archive is independently installable; runtime artifacts still require ex
 ## Local Python adapter
 
 `sun-trypane/adapters/python-local` exports `createPythonLocalAdapter` and its capabilities, with TypeScript declarations. It requires a separately provisioned absolute CLI path, Node.js 24 and the pinned Docker image. The [Python guide](PYTHON-RUNNER.md) covers installation, limits, independent API/pane consumer proof and browser limitations. Its runtime binaries are not included in the npm tarball.
+
+## Isolated browser Python adapter
+
+`sun-trypane/adapters/python` exports `createPythonScriptAdapter` and browser capabilities with declarations. It requires an independently provisioned runtime frame/assets on a separate credential-free origin. The [Python guide](PYTHON-RUNNER.md) and [candidate hosting contract](PYTHON-BROWSER.md) explain opaque origin isolation, exact headers, guest FFI limitations, scoped memory/output/deadline bounds and installed API/pane acceptance. Heavy interpreter assets remain outside the npm package. The candidate is not a deployed runtime or registry release.
