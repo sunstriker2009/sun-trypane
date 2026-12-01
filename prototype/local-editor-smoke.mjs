@@ -46,14 +46,18 @@ export async function checkLocalEditor({ serve, sourceLabel, invalidSource, inva
     const run = page.getByRole('button', { name: 'Run', exact: true });
     const status = page.getByRole('status');
     const output = page.locator('.try-pane__output');
+    // Pipe chunk boundaries are arbitrary. Remove each UI label before joining
+    // payloads so split writes such as 'Sum:' + ' 15' retain their meaning.
+    const outputText = async () => (await output.locator('ol > li').allTextContents())
+      .map(text => text.replace(/^(?:Progress|Diagnostic): /, '')).join('');
     await run.click();
     await status.getByText('Run complete').waitFor();
-    assert.match(await output.textContent(), /Sum: 15/);
+    assert.match(await outputText(), /Sum: 15/);
 
     await code.fill(invalidSource);
     await run.click();
     await status.getByText('Run failed. See diagnostics.').waitFor();
-    assert.match(await output.textContent(), diagnostic);
+    assert.match(await outputText(), diagnostic);
     const jump = page.getByRole('button', { name: diagnosticButton });
     assert.equal(await jump.count(), 1);
     await jump.click();
@@ -64,7 +68,8 @@ export async function checkLocalEditor({ serve, sourceLabel, invalidSource, inva
     await code.fill(loop);
     assert.equal(await jump.count(), 0);
     await run.click();
-    await output.getByText('Still running', { exact: false }).waitFor();
+    await page.waitForFunction(() => [...document.querySelectorAll('.try-pane__output ol > li')]
+      .map(line => line.textContent.replace(/^(?:Progress|Diagnostic): /, '')).join('').includes('Still running'));
     await status.getByText('Running…', { exact: true }).waitFor();
     const concurrent = await post({ Origin: origin });
     assert.equal(concurrent.status, 409);
@@ -73,7 +78,7 @@ export async function checkLocalEditor({ serve, sourceLabel, invalidSource, inva
     await status.getByText('Cancelled').waitFor();
     assert.equal(await code.inputValue(), loop);
     assert.equal(await stdin.inputValue(), 'Still running');
-    assert.match(await output.textContent(), /Still running/);
+    assert.match(await outputText(), /Still running/);
 
     await stdin.fill('élan\n東京');
     await code.fill(readInput);
@@ -85,8 +90,8 @@ export async function checkLocalEditor({ serve, sourceLabel, invalidSource, inva
       await delay(250);
     }
     await status.getByText('Run complete').waitFor();
-    assert.match(await output.textContent(), /élan \/ 東京/);
-    assert.match(await output.textContent(), /EOF/);
+    assert.match(await outputText(), /élan \/ 東京/);
+    assert.match(await outputText(), /EOF/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   } finally {
     await browser?.close();
