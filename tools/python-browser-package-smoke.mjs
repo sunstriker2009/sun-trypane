@@ -91,7 +91,8 @@ try:
  print('eval:allowed')
 except Exception:
  print('eval:blocked')`,outcome:'completed',stdout:'null\nindexedDB:blocked\ncaches:blocked\nlocalStorage:blocked\ndocument:blocked\nWorker:blocked\nSharedWorker:blocked\nimportScripts:blocked\neval:blocked\n'},
-    {name:'guest cannot forge completion',source:`from js import Object,postMessage
+    {name:'strict host function introspection boundary',source:"import pyodide_js\ntry:\n value=pyodide_js._module.FS.writeFile.caller\n print('caller accessible')\nexcept Exception:\n print('caller blocked')",outcome:'completed',stdout:'caller blocked\n'},
+    {name:'guest cannot forge completion' ,source:`from js import Object,postMessage
 from pyodide.ffi import to_js
 postMessage(to_js({'key':'guess','kind':'result','result':{'outcome':'completed','stdout':'FORGED'}},dict_converter=Object.fromEntries))
 print('real')`,outcome:'completed',stdout:'real\n'},
