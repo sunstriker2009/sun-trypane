@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TryPane Python editor</title>
+  <link rel="stylesheet" href="/demo/demo.css">
+  <script type="module" src="/dist/prototype/python/editor.js"></script>
+</head>
+<body>
+  <main>
+    <h1>TryPane Python editor</h1>
+    <p>Run one Python 3.14.2 file in your local Docker runner with standard libraries and optional preset input.</p>
+    <label for="source">Python source</label>
+    <textarea id="source" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off">values = [1, 2, 3, 4, 5]
+print('Sum:', sum(values))
+</textarea>
+    <label for="stdin">Standard input (optional)</label>
+    <textarea id="stdin" rows="4" spellcheck="false" autocomplete="off"></textarea>
+    <div id="try-it"></div>
+  </main>
+</body>
+</html>

@@ -69,4 +69,4 @@ Follow the [runtime distribution contract](../RUNTIME-DISTRIBUTION.md) for bundl
 
 ## Local runner CI
 
-The [shared local-runner workflow](../../.github/workflows/local-runners.yml) checks C#, Go and JavaScript with one editor build and browser setup when shared inputs change. Language-only edits stay scoped to that runner. Dispatch it with `language: all`, `csharp`, `go` or `javascript` for manual validation. The two former standalone prototype workflow filenames are retired. See [CI coverage](../CI.md) for the distinct browser/compiler paths retained by this change.
+The [shared local-runner workflow](../../.github/workflows/local-runners.yml) checks C#, Go, JavaScript and Python with one editor build and browser setup when shared inputs change. Language-only edits stay scoped to that runner. Dispatch it with `language: all`, `csharp`, `go`, `javascript` or `python` for manual validation. The two former standalone prototype workflow filenames are retired. See [CI coverage](../CI.md) for the distinct browser/compiler paths retained by this change.

@@ -58,6 +58,10 @@
     "./adapters/csharp-local": {
       "types": "./src/adapters/csharp-local.d.mts",
       "import": "./src/adapters/csharp-local.mjs"
+    },
+    "./adapters/python-local": {
+      "types": "./src/adapters/python-local.d.mts",
+      "import": "./src/adapters/python-local.mjs"
     }
   },
   "bin": {
@@ -76,6 +80,10 @@
     "docs/JAVASCRIPT-RUNNER.md",
     "src/adapters/csharp-local.mjs",
     "src/adapters/csharp-local.d.mts",
-    "docs/CSHARP-RUNNER.md"
+    "docs/CSHARP-RUNNER.md",
+    "src/adapters/local-script.mjs",
+    "src/adapters/python-local.mjs",
+    "src/adapters/python-local.d.mts",
+    "docs/PYTHON-RUNNER.md"
   ]
 }

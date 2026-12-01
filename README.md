@@ -14,9 +14,9 @@ TryPane owns its execution components, adapters and runtime distribution configu
 
 General execution means user-editable, single-file scripts with explicit supported APIs and bounds on input, output, execution time and memory where enforceable. Each runner must document the scope of its limits. Regex matching and other fixed operations remain useful adapters and examples; they do not define the product's execution boundary.
 
-**Current delivery:** the private 0.2.0-dev.0 npm candidate can be packed and installed from a tarball; registry publication is still planned. The v0.1.0 release is a versioned Regex bundle, not the completed general execution library. Language and environment support varies: JavaScript has a hosted editable browser trial; C#, Go and JavaScript have local console prototypes; C# browser execution has an isolated HTTPS trial with candidate CI verification; browser Go checking and Python Regex do not yet provide general script execution. See the [capability baseline and revised roadmap](docs/roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library).
+**Current delivery:** the private 0.2.0-dev.0 npm candidate can be packed and installed from a tarball; registry publication is still planned. The v0.1.0 release is a versioned Regex bundle, not the completed general execution library. Language and environment support varies: JavaScript has a hosted editable browser trial; C#, Go and JavaScript have local console prototypes; Python has a local CPython library candidate; C# browser execution has an isolated HTTPS trial with candidate CI verification; browser Go checking and Python Regex do not yet provide general script execution. See the [capability baseline and revised roadmap](docs/roadmap/MILESTONES.md#revised-roadmap--standalone-execution-library).
 
-[JavaScript runner](docs/JAVASCRIPT-RUNNER.md) · [C# runners](docs/CSHARP-RUNNER.md) · [npm package candidate](docs/PACKAGE-CANDIDATE.md) · [Script execution API](docs/SCRIPT-EXECUTION.md) · [Runtime distribution](docs/RUNTIME-DISTRIBUTION.md) · [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
+[JavaScript runner](docs/JAVASCRIPT-RUNNER.md) · [C# runners](docs/CSHARP-RUNNER.md) · [Python runner](docs/PYTHON-RUNNER.md) · [npm package candidate](docs/PACKAGE-CANDIDATE.md) · [Script execution API](docs/SCRIPT-EXECUTION.md) · [Runtime distribution](docs/RUNTIME-DISTRIBUTION.md) · [Development milestones](docs/roadmap/MILESTONES.md) · [Runner playbook](docs/operations/RUNNER-PLAYBOOK.md)
 
 ## Examples by use case
 
@@ -35,6 +35,7 @@ General execution means user-editable, single-file scripts with explicit support
 | Match and validate Python Regex | [Python Regex](https://sunstriker2009.github.io/sun-trypane/demo/python-regex.html) | Browser; pinned Pyodide/CPython re |
 | Run editable JavaScript examples | [JavaScript runner](https://sunstriker2009.github.io/sun-trypane/previews/javascript/) | Browser; synchronous QuickJS with preset input and bounded execution |
 | Run a Go console snippet through an editor or script | [Local Go editor and CLI](prototype/go/README.md) | Local Docker |
+| Run one Python file through the API, pane or CLI | [Python local runner](docs/PYTHON-RUNNER.md) | Local Docker, CPython 3.14.2 |
 | Run one JavaScript console file with preset input | [Local JavaScript editor and CLI](prototype/javascript/README.md) | Local Docker, Node.js 24 |
 | Verify the isolated browser runner | [Fixed C# execution probes](prototype/browser-csharp/runner-host/README.md) | GitHub Actions |
 
