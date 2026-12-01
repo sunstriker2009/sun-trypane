@@ -92,3 +92,7 @@ The npm archive is independently installable; runtime artifacts still require ex
 ## Isolated browser Python adapter
 
 `sun-trypane/adapters/python` exports `createPythonScriptAdapter` and browser capabilities with declarations. It requires an independently provisioned runtime frame/assets on a separate credential-free origin. The [Python guide](PYTHON-RUNNER.md) and [candidate hosting contract](PYTHON-BROWSER.md) explain opaque origin isolation, exact headers, guest FFI limitations, scoped memory/output/deadline bounds and installed API/pane acceptance. Heavy interpreter assets remain outside the npm package. The candidate is not a deployed runtime or registry release.
+
+## Local Go adapter
+
+`sun-trypane/adapters/go-local` exports `createGoLocalAdapter` and capabilities with declarations. It requires Node.js 24, Docker and a separately provisioned trusted absolute CLI path. The [Go guide](GO-RUNNER.md) covers limits, image/source provenance, independent API/pane acceptance and the measured stock browser compiler/filesystem blocker. No general browser Go export or compiler service is provided.

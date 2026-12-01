@@ -6,7 +6,7 @@ import { join, isAbsolute } from 'node:path';
 const failure = (outcome, message) => ({ outcome, stdout: '', stderr: '', exitCode: null, truncated: false,
   diagnostics: [{ severity: 'error', phase: 'unknown', message }] });
 
-export function createLocalScriptAdapter({ runnerPath, language, filename, label, capabilities }) {
+export function createLocalScriptAdapter({ runnerPath, language, filename, label, capabilities, overallTimeoutMs = 60000 }) {
   if (!isAbsolute(runnerPath)) throw new Error('Configure an absolute trusted CLI path.');
   let busy = false;
   return {
@@ -30,7 +30,7 @@ export function createLocalScriptAdapter({ runnerPath, language, filename, label
           let stdout = '', stderr = '', bytes = 0, exceeded = false, startupError = false, completion;
           const abort = () => child.kill('SIGINT');
           context.signal.addEventListener('abort', abort, { once: true });
-          const deadline = setTimeout(() => { startupError = true; child.kill('SIGINT'); }, 60000);
+          const deadline = setTimeout(() => { startupError = true; child.kill('SIGINT'); }, overallTimeoutMs);
           const collect = (stream, text) => {
             if (exceeded) return;
             bytes += Buffer.byteLength(text);

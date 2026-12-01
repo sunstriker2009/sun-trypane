@@ -10,6 +10,8 @@ on:
       - 'prototype/javascript/**'
       - 'prototype/python/**'
       - 'tools/python-local-package-smoke.mjs'
+      - 'tools/go-local-package-smoke.mjs'
+      - 'examples/go-local-consumer/**'
       - 'examples/python-local-consumer/**'
       - 'prototype/container-runner.mjs'
       - 'prototype/snippet-limits.mjs'
@@ -121,4 +123,17 @@ jobs:
             dist/package/sun-trypane-*.tgz
             dist/package/trypane-python-local-runtime-candidate.tar.gz*
             dist/python-local-package-report.json
+          if-no-files-found: error
+      - name: Verify the installed Go package API and pane
+        if: steps.scope.outputs.go != 'false'
+        run: node tools/go-local-package-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: steps.scope.outputs.go != 'false'
+        with:
+          name: go-local-package-candidate
+          retention-days: 7
+          path: |
+            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-go-local-runtime-candidate.tar.gz*
+            dist/go-local-package-report.json
           if-no-files-found: error
