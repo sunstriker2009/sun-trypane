@@ -171,6 +171,10 @@ jobs:
         run: bash prototype/browser-go/build.sh
       - name: Build and unit-test the Go type-checking spike
         run: bash prototype/browser-go/typecheck/build.sh
+      - name: Build the Go compiler browser feasibility probe
+        env:
+          TRYPANE_GO_FEASIBILITY_ROOT: ${{ runner.temp }}/trypane-go-compiler-probe
+        run: timeout 180s bash prototype/browser-go/execution/build.sh
       - name: Package the opt-in Go type-checking pane
         run: bash prototype/browser-go/typecheck/package.sh
       - name: Build the pinned Python Regex runtime
@@ -197,6 +201,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --no-package-lock playwright@1.56.1
           if command -v google-chrome >/dev/null; then
+            TRYPANE_GO_FEASIBILITY_ROOT="${{ runner.temp }}/trypane-go-compiler-probe" TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-go/execution/probe.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node tests/browser/pcre2-regex-smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node tests/browser/python-regex-smoke.mjs
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node tests/browser/regex-smoke.mjs
@@ -206,6 +211,7 @@ jobs:
             TRYPANE_CHROME_PATH=$(command -v google-chrome) node prototype/browser-javascript/editable/smoke.mjs
           else
             npx playwright install chromium --with-deps
+            TRYPANE_GO_FEASIBILITY_ROOT="${{ runner.temp }}/trypane-go-compiler-probe" node prototype/browser-go/execution/probe.mjs
             node tests/browser/pcre2-regex-smoke.mjs
             node tests/browser/python-regex-smoke.mjs
             node tests/browser/regex-smoke.mjs
