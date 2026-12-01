@@ -38,8 +38,10 @@ self.addEventListener('message', async ({data}) => {
     finally {globalThis.fetch=nativeFetch;}
     let offset=0;const input=encode(stdin);
     python.setStdin({isatty:false,read(buffer){const count=Math.min(buffer.length,input.length-offset);buffer.set(input.subarray(offset,offset+count));offset+=count;return count;}});
+    const finishDecoding=[];
     for(const stream of ['stdout','stderr']) {
       const decoder=new TextDecoder();const read=decoder.decode.bind(decoder);
+      finishDecoding.push(()=>{const remaining=read();if(remaining)write(stream,remaining);});
       python[stream==='stdout'?'setStdout':'setStderr']({write(buffer){write(stream,read(buffer,{stream:true}));return buffer.length;},isatty:false});
     }
     // Compile through a private Python function; pass source as data, never interpolate it.
@@ -68,13 +70,16 @@ _trypane_execute
     const flush=python.runPython('lambda out=__import__("sys").stdout.flush, err=__import__("sys").stderr.flush: (out(),err())');
     post({kind:'entered'});
     let outcome='completed',exitCode=0,diagnostics=[];
-    try {exitCode=execute(code,globals);if(exitCode!==0)outcome='script-error';flush();}
+    try {exitCode=execute(code,globals);if(exitCode!==0)outcome='script-error';}
     catch(error){
       outcome='script-error';exitCode=1;
       // Pyodide PythonError carries interpreter text, bounded before it leaves the worker.
       const message=String(error).slice(0,2048);
       diagnostics=[{severity:'error',phase:'execution',message}];
-    } finally {flush.destroy();execute.destroy();globals.destroy();code.destroy();}
+    } finally {
+      try{flush();for(const finish of finishDecoding)finish();}catch{/* Output limits have already been reported independently. */}
+      flush.destroy();execute.destroy();globals.destroy();code.destroy();
+    }
     if(!stopped)post({kind:'result',result:{outcome,stdout:streams.stdout,stderr:streams.stderr,exitCode,truncated:false,diagnostics}});
   } catch {post({kind:'error',message:'Python worker could not complete the run.'});}
 }, {once:true});
