@@ -13,7 +13,7 @@ async function listen(host, handler, hostname = host) {
   return { server, origin: `http://${hostname}:${server.address().port}` };
 }
 const hostAssets = new Map([
-  ['demo.css', 'text/css'],
+  ['demo.css', 'text/css'], ['consumer.css', 'text/css'], ['consumer-config.json', 'application/json'],
   ['dist/prototype/browser-javascript/host.js', 'text/javascript'],
   ['dist/prototype/browser-javascript/editable/editor.js', 'text/javascript'],
   ['dist/prototype/browser-javascript/bridge.js', 'text/javascript'],

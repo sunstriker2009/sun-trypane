@@ -1,0 +1,7 @@
+{
+  "runners": [{
+    "id": "go-local", "language": "go", "mode": "local", "endpoint": "/run",
+    "source": "package main\nimport(\"encoding/json\";\"fmt\";\"os\")\nfunc main(){var a []int;json.NewDecoder(os.Stdin).Decode(&a);s:=0;for _,v:=range a{s+=v};fmt.Println(s)}",
+    "stdin": "[10,12,20]"
+  }]
+}

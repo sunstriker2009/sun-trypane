@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Independent script consumer</title><link rel="stylesheet" href="./consumer.css">
+<main><h1>Script consumer</h1><label for="runner">Runner</label><select id="runner"></select>
+<label for="source">Source</label><textarea id="source" rows="8" spellcheck="false"></textarea>
+<label for="stdin">Preset input</label><textarea id="stdin" rows="3"></textarea>
+<div id="pane"></div><button id="programmatic">Run through API</button><button id="cancel-api">Cancel API run</button>
+<p id="api-status" aria-live="polite">Ready</p><pre id="api-output"></pre><pre id="api-result"></pre>
+</main><script type="module" src="__CONSUMER_SCRIPT__"></script></html>

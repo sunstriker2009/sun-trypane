@@ -11,6 +11,8 @@ on:
       - 'prototype/python/**'
       - 'tools/python-local-package-smoke.mjs'
       - 'tools/go-local-package-smoke.mjs'
+      - 'tools/consumer-*.mjs'
+      - 'examples/independent-consumer/**'
       - 'examples/go-local-consumer/**'
       - 'examples/python-local-consumer/**'
       - 'prototype/container-runner.mjs'
@@ -136,4 +138,20 @@ jobs:
             dist/package/sun-trypane-*.tgz
             dist/package/trypane-go-local-runtime-candidate.tar.gz*
             dist/go-local-package-report.json
+          if-no-files-found: error
+      - name: Verify the independent installed local consumer across claimed runners
+        if: steps.scope.outputs.csharp != 'false' && steps.scope.outputs.python != 'false' && steps.scope.outputs.go != 'false'
+        run: node tools/consumer-local-smoke.mjs
+      - name: Require identical local candidate and complete consumer evidence
+        if: steps.scope.outputs.csharp != 'false' && steps.scope.outputs.python != 'false' && steps.scope.outputs.go != 'false'
+        run: node tools/consumer-report.mjs local dist dist/m46-local-acceptance.json
+      - uses: actions/upload-artifact@v4
+        if: steps.scope.outputs.csharp != 'false' && steps.scope.outputs.python != 'false' && steps.scope.outputs.go != 'false'
+        with:
+          name: m46-local-consumer-acceptance
+          retention-days: 7
+          path: |
+            dist/m46-local-acceptance.json
+            dist/consumer-acceptance-local.json
+            dist/package/sun-trypane-*.tgz
           if-no-files-found: error
