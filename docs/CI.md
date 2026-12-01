@@ -41,3 +41,7 @@ JavaScript checks include UTF-8 stdin and EOF, syntax/runtime diagnostics and UT
 Python Regex uses the checksum-pinned Pyodide core and the shared Regex adapter. Main CI builds it, tests its real worker and pane at a nested path, and stages the demo with local runtime assets. `dist/python-regex-report.json` records browser evidence separately from phone acceptance.
 
 PCRE2 Regex uses the checksum-pinned package with embedded Wasm. Main CI verifies the real packaged operation, then tests the staged pane at nested paths and retains `dist/pcre2-regex-report.json`. Engine `limit` results are distinct from host timeouts. Device-specific acceptance remains separate.
+
+## Python local execution candidate
+
+The shared local-runner workflow supports Python alongside C#, Go and JavaScript. Python changes select its CLI/container, loopback editor and clean installed-package API/pane checks; shared adapter or package changes run all four language suites. Python uses the version-pinned CPython image and verifies its runtime version. CI retains `python-local-package-candidate` with the exact npm tarball, independent CLI runtime/manifest/checksum and consumer report. Chromium checks a loopback pane; this does not establish editable browser Python support.

@@ -7,18 +7,19 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { detectRunners, selectRunners } from '../.github/scripts/local-runner-scope.mjs';
 
-const all = { csharp: true, go: true, javascript: true };
-const csharpGo = { csharp: true, go: true, javascript: false };
-const javascript = { csharp: false, go: false, javascript: true };
-const csharp = { csharp: true, go: false, javascript: false };
-const go = { csharp: false, go: true, javascript: false };
+const all = { csharp: true, go: true, javascript: true, python: true };
+const csharpGo = { csharp: true, go: true, javascript: false, python: false };
+const javascript = { csharp: false, go: false, javascript: true, python: false };
+const csharp = { csharp: true, go: false, javascript: false, python: false };
+const go = { csharp: false, go: true, javascript: false, python: false };
 const event = { event: 'pull_request', base: 'a'.repeat(40), head: 'b'.repeat(40) };
 
 test('language-specific changes select only that Docker runner', () => {
   assert.deepEqual(selectRunners(['prototype/csharp/run.mjs']), csharp);
   assert.deepEqual(selectRunners(['prototype/go/editor.ts']), go);
   assert.deepEqual(selectRunners(['prototype/javascript/editor.ts']), javascript);
-  assert.deepEqual(selectRunners(['prototype/javascript/run.mjs', 'prototype/go/run.mjs']), { ...go, javascript: true });
+  assert.deepEqual(selectRunners(['prototype/python/run.mjs']), { ...go, go: false, python: true });
+  assert.deepEqual(selectRunners(['prototype/javascript/run.mjs', 'prototype/go/run.mjs']), { ...go, javascript: true, python: false });
   assert.deepEqual(selectRunners(['prototype/csharp/run.mjs', 'prototype/go/run.mjs']), csharpGo);
 });
 
@@ -44,6 +45,7 @@ test('manual dispatch supports all runners and each language', () => {
   assert.deepEqual(detectRunners({ event: 'workflow_dispatch', language: 'csharp' }), csharp);
   assert.deepEqual(detectRunners({ event: 'workflow_dispatch', language: 'go' }), go);
   assert.deepEqual(detectRunners({ event: 'workflow_dispatch', language: 'javascript' }), javascript);
+  assert.deepEqual(detectRunners({ event: 'workflow_dispatch', language: 'python' }), { ...go, go: false, python: true });
   assert.throws(() => detectRunners({ event: 'workflow_dispatch', language: 'unknown' }));
 });
 

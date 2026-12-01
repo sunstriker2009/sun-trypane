@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TryPane package consumer</title>
+<link rel="stylesheet" href="consumer.css">
+<main>
+  <h1>Single-file script example</h1>
+  <label for="source">Python source</label>
+  <textarea id="source">import json, sys
+print(sum(json.load(sys.stdin)))</textarea>
+  <label for="stdin">Preset input</label>
+  <textarea id="stdin">[10,12,20]</textarea>
+  <div id="pane"></div>
+  <button id="programmatic">Run through API</button>
+  <button id="cancel-api">Cancel API run</button>
+  <p id="api-status" aria-live="polite">Ready</p>
+  <pre id="api-result"></pre>
+  <pre id="api-output" aria-label="API output"></pre>
+</main>
+<script type="module" src="/consumer.js"></script>

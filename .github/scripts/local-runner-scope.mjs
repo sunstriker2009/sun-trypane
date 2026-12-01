@@ -3,13 +3,14 @@ import { appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const allRunners = () => ({ csharp: true, go: true, javascript: true });
+const allRunners = () => ({ csharp: true, go: true, javascript: true, python: true });
 
 export function selectRunners(paths) {
-  const selected = { csharp: false, go: false, javascript: false };
+  const selected = { csharp: false, go: false, javascript: false, python: false };
   for (const path of paths) {
     if (path.startsWith('prototype/csharp/')) selected.csharp = true;
     else if (path.startsWith('prototype/go/')) selected.go = true;
+    else if (path.startsWith('prototype/python/')) selected.python = true;
     else if (path.startsWith('prototype/javascript/')) selected.javascript = true;
     else if (path === 'README.md' || (path.startsWith('docs/') && path.endsWith('.md'))) continue;
     else return allRunners(); // Shared or unfamiliar inputs receive every runner suite.
@@ -19,8 +20,8 @@ export function selectRunners(paths) {
 
 export function detectRunners({ event, language = 'all', base = '', head = '' }, diff = changedFiles) {
   if (event === 'workflow_dispatch') {
-    if (!['all', 'csharp', 'go', 'javascript'].includes(language)) throw new Error('Unknown runner selection');
-    return Object.fromEntries(['csharp', 'go', 'javascript'].map(runner => [runner, language === 'all' || language === runner]));
+    if (!['all', 'csharp', 'go', 'javascript', 'python'].includes(language)) throw new Error('Unknown runner selection');
+    return Object.fromEntries(['csharp', 'go', 'javascript', 'python'].map(runner => [runner, language === 'all' || language === runner]));
   }
   const valid = sha => /^(?:[a-f\d]{40}|[a-f\d]{64})$/i.test(sha) && !/^0+$/.test(sha);
   if (!valid(base) || !valid(head)) return allRunners();
