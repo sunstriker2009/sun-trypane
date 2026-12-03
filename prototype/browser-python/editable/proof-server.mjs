@@ -23,7 +23,7 @@ export async function pythonProofServers(hostRoot, runtimeRoot) {
     if(req.url==='/boundary-probe'){network++;res.end('canary');return;}
     if(req.method!=='GET'||!req.url.startsWith(prefix)){res.writeHead(404).end();return;}
     const file=req.url.slice(prefix.length)||'index.html';
-    if(!['index.html','consumer.js','consumer.css'].includes(file)){res.writeHead(404).end();return;}
+    if(!['index.html','consumer.js','consumer.css','consumer-config.json'].includes(file)){res.writeHead(404).end();return;}
     try{let body=await readFile(resolve(hostRoot,file));if(file==='index.html')body=Buffer.from(body.toString().replace('__RUNNER_FRAME__',runner.origin+prefix+'frame.html'));res.setHeader('Content-Type',mime[file.slice(file.lastIndexOf('.'))]);res.end(body);}catch{res.writeHead(404).end();}
   },'127.0.0.1');appOrigin=app.origin;
   return {app,runner,prefix,frameUrl:runner.origin+prefix+'frame.html',networkRequests:()=>network,assetCookies,close:()=>Promise.all([app,runner].map(({server})=>new Promise(r=>server.close(r))))};

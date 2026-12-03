@@ -58,6 +58,22 @@ jobs:
           path: dist/javascript-hosted-report.json
           if-no-files-found: error
 
+      - name: Verify independent installed javascript browser consumer
+        run: |
+          if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node tools/consumer-browser-smoke.mjs javascript
+          else
+            node tools/consumer-browser-smoke.mjs javascript
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m46-browser-evidence-javascript
+          retention-days: 7
+          path: |
+            dist/consumer-acceptance-javascript-browser.json
+            dist/package/sun-trypane-*.tgz
+          if-no-files-found: error
+
   csharp-hosted-candidate:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -87,6 +103,22 @@ jobs:
         with:
           name: csharp-hosted-candidate-report
           path: dist/csharp-hosted-report.json
+          if-no-files-found: error
+
+      - name: Verify independent installed csharp browser consumer
+        run: |
+          if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node tools/consumer-browser-smoke.mjs csharp
+          else
+            node tools/consumer-browser-smoke.mjs csharp
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m46-browser-evidence-csharp
+          retention-days: 7
+          path: |
+            dist/consumer-acceptance-csharp-browser.json
+            dist/package/sun-trypane-*.tgz
           if-no-files-found: error
 
   python-browser-candidate:
@@ -122,8 +154,50 @@ jobs:
             dist/python-browser-package-report.json
           if-no-files-found: error
 
-  repository-validation:
+      - name: Verify independent installed python browser consumer
+        run: |
+          if command -v google-chrome >/dev/null; then
+            TRYPANE_CHROME_PATH=$(command -v google-chrome) node tools/consumer-browser-smoke.mjs python
+          else
+            node tools/consumer-browser-smoke.mjs python
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m46-browser-evidence-python
+          retention-days: 7
+          path: |
+            dist/consumer-acceptance-python-browser.json
+            dist/package/sun-trypane-*.tgz
+          if-no-files-found: error
+
+  independent-consumer-acceptance:
     needs: [javascript-hosted-candidate, csharp-hosted-candidate, python-browser-candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: m46-browser-evidence-*
+          path: ${{ runner.temp }}/m46-browser-reports
+          merge-multiple: true
+      - name: Require identical installed candidate and all claimed browser consumers
+        run: node tools/consumer-report.mjs browser "${{ runner.temp }}/m46-browser-reports" dist/m46-browser-acceptance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m46-browser-consumer-acceptance
+          retention-days: 7
+          path: dist/m46-browser-acceptance.json
+          if-no-files-found: error
+
+  repository-validation:
+    needs: [javascript-hosted-candidate, csharp-hosted-candidate, python-browser-candidate, independent-consumer-acceptance]
     if: ${{ always() }}
     outputs:
       pages-source: ${{ steps.pages.outputs.source }}
@@ -134,7 +208,7 @@ jobs:
       pages: read
     steps:
       - name: Require the hosted candidate to pass
-        if: needs.javascript-hosted-candidate.result != 'success' || needs.csharp-hosted-candidate.result != 'success' || needs.python-browser-candidate.result != 'success'
+        if: needs.javascript-hosted-candidate.result != 'success' || needs.csharp-hosted-candidate.result != 'success' || needs.python-browser-candidate.result != 'success' || needs.independent-consumer-acceptance.result != 'success'
         run: |
           echo 'Script candidate validation did not pass.'
           exit 1

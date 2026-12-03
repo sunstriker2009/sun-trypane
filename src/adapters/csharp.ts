@@ -42,7 +42,7 @@ export const cSharpBrowserCapabilities: RunnerCapabilities = {
     { resource: 'execution', value: 2000, unit: 'milliseconds', scope: 'frame invocation deadline after entry; startup/compilation has a separate 45-second deadline' },
     { resource: 'request', value: 60000, unit: 'milliseconds', scope: 'host overall deadline' },
     { resource: 'memory', value: 268435456, unit: 'bytes', scope: 'Wasm linear memory, not total browser memory' },
-  ], limitations: ['Hosting candidate; live HTTPS/phone acceptance pending.', 'No arbitrary package restore.', 'Compiler diagnostics capped at 50.'],
+  ], limitations: ['HTTPS trial verified; phone acceptance pending.', 'Trimmed browser runtime; compilation references do not guarantee every framework call can execute.', 'No arbitrary package restore.', 'Compiler diagnostics capped at 50.'],
 };
 function failure(outcome: ScriptResult['outcome'], message: string): ScriptResult {
   return { outcome, stdout: '', stderr: '', exitCode: null, truncated: false, diagnostics: [{ severity: 'error', phase: 'unknown', message }] };

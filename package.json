@@ -96,6 +96,7 @@
     "docs/PYTHON-BROWSER.md",
     "src/adapters/go-local.mjs",
     "src/adapters/go-local.d.mts",
-    "docs/GO-RUNNER.md"
+    "docs/GO-RUNNER.md",
+    "docs/CONSUMER-ACCEPTANCE.md"
   ]
 }

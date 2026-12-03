@@ -83,7 +83,7 @@ Create runs once on a fresh bundle, before deploying or substituting origin plac
 
 The consumer proof creates and verifies a JavaScript manifest using the installed CLI. Generic manifest tooling is available for additional bundle roots, but automatic manifest mapping for every historical runtime is not delivered by this candidate. The browser adapter does not automatically read manifests, hash fetched responses or negotiate versions. Apply the CLI during provisioning and separately verify actual HTTPS headers and post-substitution bytes. A manifest does not enforce its advertised CSP or limits; the runner and deployment tests do.
 
-The npm archive is independently installable; runtime artifacts still require explicit provisioning. This candidate does not publish to npm, deploy a new runner or change the capabilities of Python, Go or C# browser execution. Broader runner productization and independent release acceptance remain separate milestones.
+The npm archive is independently installable; runtime artifacts still require explicit provisioning. This candidate does not publish to npm, deploy a new runner or change the capabilities of Python, Go or C# browser execution. The [independent consumer acceptance](CONSUMER-ACCEPTANCE.md) covers the current six runner/environment combinations; registry release acceptance remains separate.
 
 ## Local Python adapter
 
