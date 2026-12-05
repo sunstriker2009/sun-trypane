@@ -16,24 +16,25 @@ try {
   for (const name of ['container-runner.mjs','snippet-limits.mjs']) await copyFile('prototype/'+name, join(runtime,name));
   for (const name of ['run.mjs','Dockerfile','execute.sh','Snippet.csproj','NuGet.Config']) await copyFile('prototype/csharp/'+name, join(runtime,'csharp',name));
   await copyFile('NOTICE.md', join(runtime,'NOTICE.md'));
-  const module = await import(pathToFileURL(join(host,'node_modules/sun-trypane/src/adapters/csharp-local.mjs')));
-  const pkg = JSON.parse(await readFile(join(host,'node_modules/sun-trypane/package.json'),'utf8'));
+  await copyFile('LICENSE', join(runtime,'LICENSE'));
+  const module = await import(pathToFileURL(join(host,'node_modules/trypane/src/adapters/csharp-local.mjs')));
+  const pkg = JSON.parse(await readFile(join(host,'node_modules/trypane/package.json'),'utf8'));
   const image = 'trypane-csharp-prototype:local-v2';
   const metadata = { schemaVersion:1, bundleId:'csharp-local', bundleVersion:'0.1.0', sourceCommit:run('git',['rev-parse','HEAD']).trim(), buildVariant:'docker-cli-ipc-v1',
     libraryCompatibility:{ testedVersions:[pkg.version], adapterContract:1 }, protocol:'trypane-local-result-v1',
     engines:{ dotnet:run('docker',['run','--rm','--entrypoint','dotnet',image,'--version']).trim() },
     toolchain:{ node:process.version, dockerImage:run('docker',['image','inspect',image,'--format','{{.Id}}']).trim() },
     entry:'csharp/run.mjs',deployment:{mode:'local-cli',requiredHeaders:[]},capabilities:module.cSharpLocalCapabilities,
-    licenses:[{path:'NOTICE.md',component:'local runner evaluation source; SDK image separately provisioned'}] };
+    licenses:[{path:'LICENSE',component:'TryPane source (Apache-2.0)'},{path:'NOTICE.md',component:'TryPane source notices; SDK image separately provisioned'}] };
   await writeFile(join(root,'metadata.json'),JSON.stringify(metadata));
-  const cli=join(host,'node_modules/sun-trypane/tools/runtime-manifest-cli.mjs');
+  const cli=join(host,'node_modules/trypane/tools/runtime-manifest-cli.mjs');
   run(process.execPath,[cli,'create',runtime,join(root,'metadata.json')]);
   run(process.execPath,[cli,'verify',runtime]);
   run('tar',['-czf',resolve('dist/package/trypane-csharp-local-runtime-candidate.tar.gz'),'-C',runtime,'.']);
   const fixture = `
 import assert from 'node:assert/strict';
-import { RunController } from 'sun-trypane';
-import { createCSharpLocalAdapter } from 'sun-trypane/adapters/csharp-local';
+import { RunController } from 'trypane';
+import { createCSharpLocalAdapter } from 'trypane/adapters/csharp-local';
 const adapter=createCSharpLocalAdapter({ runnerPath:process.argv[2] });
 const states=[]; let entered;
 const controller=new RunController(adapter,state=>states.push(state),output=>{ if(output.text.includes('Running')) entered?.(); });

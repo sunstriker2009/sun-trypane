@@ -10,8 +10,10 @@ if(!directory || !['fixed','editable'].includes(variant) || !/^[a-f0-9]{40}$/.te
 const runner=resolve(directory,'runner'),notices=join(runner,'runtime-notices');
 await mkdir(notices,{recursive:true});
 const licenses=[];
-await copyFile('NOTICE.md',join(notices,'EVALUATION-NOTICE.md'));
-licenses.push({path:'runtime-notices/EVALUATION-NOTICE.md',component:'TryPane candidate source'});
+await copyFile('NOTICE.md',join(notices,'TRYPANE-NOTICE.md'));
+licenses.push({path:'runtime-notices/TRYPANE-NOTICE.md',component:'TryPane source notices'});
+await copyFile('LICENSE',join(notices,'TRYPANE-LICENSE.txt'));
+licenses.push({path:'runtime-notices/TRYPANE-LICENSE.txt',component:'TryPane source (Apache-2.0)'});
 const sdk=process.env.DOTNET_ROOT;
 if(!sdk)throw Error('DOTNET_ROOT is required to retain SDK notices.');
 let sdkCount=0;

@@ -19,11 +19,11 @@ Open the loopback URL printed by the editor. Its source, input and diagnostics a
 
 The CI `python-local-package-candidate` artifact contains the npm tarball, a separate local runtime archive, checksum and consumer report. Extract the runtime to an absolute trusted directory, verify its external checksum and inventory with the installed `trypane-runtime-manifest verify /absolute/runtime` CLI, then build the image from `/absolute/runtime/python`. The manifest records the actual Python version, Docker image ID, source commit and tested library version. The Dockerfile fixes Python's patch version; Debian base rebuilds can change image bytes. Retain the tested image ID or save the image separately if exact image rollback is required. The archive contains CLI source and notices, not Docker image layers.
 
-Install the private tarball into an independent project with `npm install --ignore-scripts /absolute/path/sun-trypane-0.2.0-dev.0.tgz`. Registry publication is separate. Configure the Node-only adapter:
+Install the private tarball into an independent project with `npm install --ignore-scripts /absolute/path/trypane-0.2.0-dev.0.tgz`. Registry publication is separate. Configure the Node-only adapter:
 
 ```js
-import { RunController } from 'sun-trypane';
-import { createPythonLocalAdapter } from 'sun-trypane/adapters/python-local';
+import { RunController } from 'trypane';
+import { createPythonLocalAdapter } from 'trypane/adapters/python-local';
 
 const controller = new RunController(createPythonLocalAdapter({
   runnerPath: '/absolute/runtime/python/run.mjs',
@@ -66,10 +66,10 @@ The [existing Pyodide Regex worker](../prototype/browser-python/README.md) passe
 
 Inference for editable execution: arbitrary Python in that same-origin worker could reach worker networking, messaging, storage and JavaScript runtime objects. Removing one import name or one global is not a proven isolation boundary. The Regex worker's ready/result channel and same-origin policy must not be reused as an editable-source security claim.
 
-The [isolated browser candidate](PYTHON-BROWSER.md) implements this separate proof. `sun-trypane/adapters/python` exports `createPythonScriptAdapter(frameUrl)` and `pythonBrowserCapabilities`; it is usable with `RunController` or `mountTryPane` from a clean installed tarball. Runtime assets are provisioned independently and loaded lazily with CORS/credentials omitted. The opaque frame validates the exact application origin and owns its private port, per-run worker key and external timer. The worker receives preloaded runtime bytes, keeps guest FFI inside its opaque realm, and runs with network blocked and nested worker constructors removed before runtime startup. Each run gets fresh globals/filesystem/worker state. The historical Regex path is unchanged.
+The [isolated browser candidate](PYTHON-BROWSER.md) implements this separate proof. `trypane/adapters/python` exports `createPythonScriptAdapter(frameUrl)` and `pythonBrowserCapabilities`; it is usable with `RunController` or `mountTryPane` from a clean installed tarball. Runtime assets are provisioned independently and loaded lazily with CORS/credentials omitted. The opaque frame validates the exact application origin and owns its private port, per-run worker key and external timer. The worker receives preloaded runtime bytes, keeps guest FFI inside its opaque realm, and runs with network blocked and nested worker constructors removed before runtime startup. Each run gets fresh globals/filesystem/worker state. The historical Regex path is unchanged.
 
 ```js
-import { createPythonScriptAdapter } from 'sun-trypane/adapters/python';
+import { createPythonScriptAdapter } from 'trypane/adapters/python';
 const adapter = createPythonScriptAdapter(new URL('https://your-isolated-runtime.example/v1/frame.html'));
 // Give adapter to RunController or mountTryPane; requests use language: 'python'.
 ```

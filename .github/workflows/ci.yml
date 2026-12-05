@@ -37,7 +37,7 @@ jobs:
         with:
           name: trypane-npm-candidate
           path: |
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
             dist/package/trypane-javascript-runtime-candidate.tar.gz
             dist/package/trypane-javascript-runtime-candidate.tar.gz.sha256
             dist/package-consumer-report.json
@@ -71,7 +71,7 @@ jobs:
           retention-days: 7
           path: |
             dist/consumer-acceptance-javascript-browser.json
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
           if-no-files-found: error
 
   csharp-hosted-candidate:
@@ -118,7 +118,7 @@ jobs:
           retention-days: 7
           path: |
             dist/consumer-acceptance-csharp-browser.json
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
           if-no-files-found: error
 
   python-browser-candidate:
@@ -149,7 +149,7 @@ jobs:
         with:
           name: python-browser-package-candidate
           path: |
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
             dist/package/trypane-python-browser-*.tar.gz*
             dist/python-browser-package-report.json
           if-no-files-found: error
@@ -167,7 +167,7 @@ jobs:
           retention-days: 7
           path: |
             dist/consumer-acceptance-python-browser.json
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
           if-no-files-found: error
 
   independent-consumer-acceptance:

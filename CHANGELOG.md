@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Rename the unpublished npm candidate from `sun-trypane` to `trypane`; update public imports, consumer fixtures and artifact verification. The GitHub repository and deployed URLs retain their existing names.
+- Select `sunsurfer` as the intended npm publishing account and license TryPane source under Apache-2.0, with the full license and notice retained in npm and current standalone runtime candidates. Upstream terms remain separate.
+- Registry publication remains disabled pending account verification and release approval.
+
 ## 0.2.0-dev.0 (private candidate)
 
 - Public ESM core, pane and adapter exports with TypeScript declarations and optional scoped styles.

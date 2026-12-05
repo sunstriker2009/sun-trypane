@@ -1,6 +1,6 @@
 # npm package candidate
 
-TryPane 0.2.0-dev.0 is a private, source-built npm candidate. It is not published to the registry. The current package name is sun-trypane; registry ownership and release licensing remain publication prerequisites. The evaluation package retains private: true and UNLICENSED metadata. See [NOTICE](../NOTICE.md).
+TryPane 0.2.0-dev.0 is a private, source-built npm candidate named `trypane`. The owner selected npm publishing account `sunsurfer` and Apache-2.0 licensing. The complete [LICENSE](../LICENSE) and [NOTICE](../NOTICE.md) ship in the tarball. The package retains `private: true` until registry account/name verification, final release validation and separate publication approval. Package metadata alone does not assign registry ownership. See [release preparation](NPM-RELEASE.md).
 
 ## Build and install
 
@@ -12,23 +12,23 @@ npm test
 npm pack --pack-destination dist/package
 ```
 
-Create dist/package first if it does not exist. npm pack runs the TypeScript build through prepack. Copy the resulting sun-trypane-0.2.0-dev.0.tgz to an application and install that file:
+Create dist/package first if it does not exist. npm pack runs the TypeScript build through prepack. Copy the resulting trypane-0.2.0-dev.0.tgz to an application and install that file:
 
 ```sh
-npm install /path/to/sun-trypane-0.2.0-dev.0.tgz
+npm install /path/to/trypane-0.2.0-dev.0.tgz
 ```
 
 Installing the tarball requires no runtime dependencies or build hooks. Heavy language assets are excluded. A supported browser with a correctly provisioned runner is still needed for browser execution. The package is ESM-only; CommonJS require is not supported.
 
 | Public import | Contents |
 | --- | --- |
-| sun-trypane or sun-trypane/core | RunController and exported execution/adapter types; no pane or runtime import |
-| sun-trypane/pane | mountTryPane and pane types |
-| sun-trypane/adapters/javascript | createJavaScriptScriptAdapter and readonly JavaScript capabilities |
-| sun-trypane/adapters/regex | Existing specialized RegexAdapter and Regex types |
-| sun-trypane/adapters/csharp | C# browser script adapter for the editable hosting candidate |
-| sun-trypane/adapters/csharp-local | Node-only adapter for a separately provisioned local C# CLI |
-| sun-trypane/styles.css | Optional scoped pane CSS; no body/root/editor styles |
+| trypane or trypane/core | RunController and exported execution/adapter types; no pane or runtime import |
+| trypane/pane | mountTryPane and pane types |
+| trypane/adapters/javascript | createJavaScriptScriptAdapter and readonly JavaScript capabilities |
+| trypane/adapters/regex | Existing specialized RegexAdapter and Regex types |
+| trypane/adapters/csharp | C# browser script adapter for the editable hosting candidate |
+| trypane/adapters/csharp-local | Node-only adapter for a separately provisioned local C# CLI |
+| trypane/styles.css | Optional scoped pane CSS; no body/root/editor styles |
 
 Do not import internal dist paths from an application. Source-pinned repository guides remain available, but package consumers should use these exports. Loading an adapter module does not fetch its runtime. Core imports do not initialize the DOM; constructing/running the JavaScript browser adapter does require it.
 
@@ -39,8 +39,8 @@ See the [C# runner guide](CSHARP-RUNNER.md) for local provisioning and the brows
 ## Use from application code
 
 ```ts
-import { RunController, type ScriptRequest } from 'sun-trypane';
-import { createJavaScriptScriptAdapter } from 'sun-trypane/adapters/javascript';
+import { RunController, type ScriptRequest } from 'trypane';
+import { createJavaScriptScriptAdapter } from 'trypane/adapters/javascript';
 
 const adapter = createJavaScriptScriptAdapter(new URL(configuredRunnerFrameUrl));
 const controller = new RunController(adapter, state => {
@@ -54,7 +54,7 @@ await controller.start(() => request);
 controller.dispose();
 ```
 
-For controls, import mountTryPane from sun-trypane/pane and the optional stylesheet through your bundler. Pass a separate adapter instance, readInput, renderResult and describeResult. Inspect ScriptResult.outcome: a succeeded controller state means the adapter returned a result, including script-error outcomes. Preserve host input and wire cleanup to the host lifecycle. The [script contract](SCRIPT-EXECUTION.md) defines cancellation, diagnostics, limits and unsupported features.
+For controls, import mountTryPane from trypane/pane and the optional stylesheet through your bundler. Pass a separate adapter instance, readInput, renderResult and describeResult. Inspect ScriptResult.outcome: a succeeded controller state means the adapter returned a result, including script-error outcomes. Preserve host input and wire cleanup to the host lifecycle. The [script contract](SCRIPT-EXECUTION.md) defines cancellation, diagnostics, limits and unsupported features.
 
 The repository's examples/package-consumer fixture uses only these public imports. npm run test:package packs the candidate, installs it offline into a temporary independent application with scripts disabled, type-checks it, bundles its imports from the installed package, provisions a separate runtime and verifies real programmatic and pane execution. CI retains the exact package, runtime archive, external runtime checksum and report. `node tools/package-consumer-smoke.mjs --static-only` performs installation, declarations, bundle-closure and manifest checks without claiming browser verification.
 
@@ -87,12 +87,12 @@ The npm archive is independently installable; runtime artifacts still require ex
 
 ## Local Python adapter
 
-`sun-trypane/adapters/python-local` exports `createPythonLocalAdapter` and its capabilities, with TypeScript declarations. It requires a separately provisioned absolute CLI path, Node.js 24 and the pinned Docker image. The [Python guide](PYTHON-RUNNER.md) covers installation, limits, independent API/pane consumer proof and browser limitations. Its runtime binaries are not included in the npm tarball.
+`trypane/adapters/python-local` exports `createPythonLocalAdapter` and its capabilities, with TypeScript declarations. It requires a separately provisioned absolute CLI path, Node.js 24 and the pinned Docker image. The [Python guide](PYTHON-RUNNER.md) covers installation, limits, independent API/pane consumer proof and browser limitations. Its runtime binaries are not included in the npm tarball.
 
 ## Isolated browser Python adapter
 
-`sun-trypane/adapters/python` exports `createPythonScriptAdapter` and browser capabilities with declarations. It requires an independently provisioned runtime frame/assets on a separate credential-free origin. The [Python guide](PYTHON-RUNNER.md) and [candidate hosting contract](PYTHON-BROWSER.md) explain opaque origin isolation, exact headers, guest FFI limitations, scoped memory/output/deadline bounds and installed API/pane acceptance. Heavy interpreter assets remain outside the npm package. The candidate is not a deployed runtime or registry release.
+`trypane/adapters/python` exports `createPythonScriptAdapter` and browser capabilities with declarations. It requires an independently provisioned runtime frame/assets on a separate credential-free origin. The [Python guide](PYTHON-RUNNER.md) and [candidate hosting contract](PYTHON-BROWSER.md) explain opaque origin isolation, exact headers, guest FFI limitations, scoped memory/output/deadline bounds and installed API/pane acceptance. Heavy interpreter assets remain outside the npm package. The candidate is not a deployed runtime or registry release.
 
 ## Local Go adapter
 
-`sun-trypane/adapters/go-local` exports `createGoLocalAdapter` and capabilities with declarations. It requires Node.js 24, Docker and a separately provisioned trusted absolute CLI path. The [Go guide](GO-RUNNER.md) covers limits, image/source provenance, independent API/pane acceptance and the measured stock browser compiler/filesystem blocker. No general browser Go export or compiler service is provided.
+`trypane/adapters/go-local` exports `createGoLocalAdapter` and capabilities with declarations. It requires Node.js 24, Docker and a separately provisioned trusted absolute CLI path. The [Go guide](GO-RUNNER.md) covers limits, image/source provenance, independent API/pane acceptance and the measured stock browser compiler/filesystem blocker. No general browser Go export or compiler service is provided.

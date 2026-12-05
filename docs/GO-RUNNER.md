@@ -1,6 +1,6 @@
 # Go single-file library runner
 
-The private npm candidate exports the Node-only `sun-trypane/adapters/go-local` adapter for editable Go console programs. It uses the existing independently provisioned Docker CLI, returns the shared script result and works through `RunController` or the optional pane over a trusted loopback transport. Browser Go currently offers fixed operations and checking; editable browser compilation/execution is unsupported. The compiler feasibility probe below records the concrete missing bridge rather than treating the checker as execution.
+The private npm candidate exports the Node-only `trypane/adapters/go-local` adapter for editable Go console programs. It uses the existing independently provisioned Docker CLI, returns the shared script result and works through `RunController` or the optional pane over a trusted loopback transport. Browser Go currently offers fixed operations and checking; editable browser compilation/execution is unsupported. The compiler feasibility probe below records the concrete missing bridge rather than treating the checker as execution.
 
 ## Provision and run
 
@@ -19,11 +19,11 @@ The existing loopback editor supports UTF-8 input, compiler locations, cancellat
 
 CI retains a private npm tarball and a separate `trypane-go-local-runtime-candidate.tar.gz` with a manifest, checksum and Go/source notices. Verify the external checksum, extract to a trusted absolute directory, then run the installed `trypane-runtime-manifest verify /absolute/runtime`. Provision Docker by building `/absolute/runtime/go`. The manifest records the source commit, actual Go version, tested package version and image ID. The Dockerfile selects Go 1.26 on Bookworm; the minor tag can receive patch/base updates. Preserve the tested image ID or save it separately for exact image rollback. The runtime archive contains CLI source, not image layers or host-mounted SDK files.
 
-Install the tarball with `npm install --ignore-scripts /absolute/path/sun-trypane-0.2.0-dev.0.tgz`, then use public imports:
+Install the tarball with `npm install --ignore-scripts /absolute/path/trypane-0.2.0-dev.0.tgz`, then use public imports:
 
 ```js
-import { RunController } from 'sun-trypane';
-import { createGoLocalAdapter } from 'sun-trypane/adapters/go-local';
+import { RunController } from 'trypane';
+import { createGoLocalAdapter } from 'trypane/adapters/go-local';
 
 const adapter = createGoLocalAdapter({ runnerPath: '/absolute/runtime/go/run.mjs' });
 const controller = new RunController(adapter, state => {

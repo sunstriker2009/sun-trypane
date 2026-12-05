@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {RunController} from 'sun-trypane';
-import {createGoLocalAdapter} from 'sun-trypane/adapters/go-local';
+import {RunController} from 'trypane';
+import {createGoLocalAdapter} from 'trypane/adapters/go-local';
 const program=(imports,body)=>`package main\n${imports?`import (${imports})`:''}\nfunc main(){${body}}`;
 const cases=[
   {name:'arithmetic and changed source',source:program('"fmt"','sum:=0; for i:=1;i<=5;i++{sum+=i}; fmt.Println(sum)'),outcome:'completed',stdout:'15\n'},

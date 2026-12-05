@@ -1,5 +1,5 @@
 {
-  "name": "sun-trypane",
+  "name": "trypane",
   "version": "0.2.0-dev.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "typescript": "5.9.3"
   },
   "description": "Reusable controls and execution APIs for bounded single-file scripts.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
   "sideEffects": [
@@ -97,6 +97,9 @@
     "src/adapters/go-local.mjs",
     "src/adapters/go-local.d.mts",
     "docs/GO-RUNNER.md",
-    "docs/CONSUMER-ACCEPTANCE.md"
-  ]
+    "docs/CONSUMER-ACCEPTANCE.md",
+    "LICENSE",
+    "docs/NPM-RELEASE.md"
+  ],
+  "author": "sunsurfer"
 }

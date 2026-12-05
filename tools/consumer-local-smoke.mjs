@@ -13,7 +13,7 @@ try {
   const runtime=join(candidate.root,'runtime-'+language);await mkdir(runtime);
   run('tar',['-xzf',resolve('dist/package/trypane-'+language+'-local-runtime-candidate.tar.gz'),'-C',runtime]);
   const expectations=join(candidate.root,language+'-expectations.json');await writeFile(expectations,JSON.stringify({libraryVersion:candidate.identity.version,protocol:'trypane-local-result-v1',bundleId:language+'-local'}));
-  run(process.execPath,[join(candidate.host,'node_modules/sun-trypane/tools/runtime-manifest-cli.mjs'),'verify',runtime,expectations]);
+  run(process.execPath,[join(candidate.host,'node_modules/trypane/tools/runtime-manifest-cli.mjs'),'verify',runtime,expectations]);
   cliConfig[language+'-local']={language,runnerPath:join(runtime,language,'run.mjs')};
   runtimeManifests[language]=JSON.parse(await readFile(join(runtime,'runtime-manifest.json'),'utf8'));
  }

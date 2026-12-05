@@ -18,3 +18,21 @@ test('acceptance refuses fabricated timing/empty browser observations',()=>{
  const reports=browserRunners.map(report);reports[1].runners[0].observations[0].firstMs=-1;assert.throws(()=>validateConsumerReports(reports,browserRunners),/observations/);
  reports[1]=report('csharp-browser');reports[1].browser='not run';assert.throws(()=>validateConsumerReports(reports,browserRunners),/browser evidence/);
 });
+
+test('archive evidence requires the renamed package basename and matching retained bytes', async()=>{
+ const {mkdtemp,writeFile,rename,readFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {createHash}=await import('node:crypto');const {execFileSync}=await import('node:child_process');
+ const root=await mkdtemp(join(tmpdir(),'trypane-evidence-'));
+ try {
+  const bytes=Buffer.from('retained fixture bytes'),digest=createHash('sha256').update(bytes).digest('hex');
+  for(const id of browserRunners){const r=report(id);r.identity.packageSha256=digest;await writeFile(join(root,'consumer-acceptance-'+id+'.json'),JSON.stringify(r));}
+  const old=join(root,'sun-trypane-0.2.0-dev.0.tgz'),current=join(root,'trypane-0.2.0-dev.0.tgz'),output=join(root,'aggregate.json');
+  await writeFile(old,bytes);
+  const validate=()=>execFileSync(process.execPath,['tools/consumer-report.mjs','browser',root,output],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  assert.throws(validate,error=>/Missing exact package archive/.test(error.stderr.toString()));
+  await rename(old,current);assert.match(validate(),new RegExp('M46_CANDIDATE_SHA256='+digest));
+  assert.equal(JSON.parse(await readFile(output,'utf8')).identity.packageSha256,digest);
+  await writeFile(current,'altered');assert.throws(validate,error=>/Retained npm bytes differ/.test(error.stderr.toString()));
+ }finally{await rm(root,{recursive:true,force:true});}
+});

@@ -1,10 +1,10 @@
 # JavaScript library runner
 
-The JavaScript script adapter executes editable, single-file synchronous programs in a pinned QuickJS Wasm VM. It supports data transformations, calculations and text processing; it is not restricted to a built-in operation. The private npm candidate exposes it as sun-trypane/adapters/javascript, with the same request/result contract for programmatic and mounted use. See the [package installation guide](PACKAGE-CANDIDATE.md).
+The JavaScript script adapter executes editable, single-file synchronous programs in a pinned QuickJS Wasm VM. It supports data transformations, calculations and text processing; it is not restricted to a built-in operation. The private npm candidate exposes it as trypane/adapters/javascript, with the same request/result contract for programmatic and mounted use. See the [package installation guide](PACKAGE-CANDIDATE.md).
 
 ```ts
-import { RunController } from 'sun-trypane/core';
-import { createJavaScriptScriptAdapter } from 'sun-trypane/adapters/javascript';
+import { RunController } from 'trypane/core';
+import { createJavaScriptScriptAdapter } from 'trypane/adapters/javascript';
 
 const adapter = createJavaScriptScriptAdapter(new URL(configuredRunnerFrameUrl));
 const controller = new RunController(adapter, state => {

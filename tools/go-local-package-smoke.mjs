@@ -18,18 +18,19 @@ try {
   for (const name of ['container-runner.mjs','snippet-limits.mjs']) await copyFile('prototype/'+name, join(runtime,name));
   for (const name of ['run.mjs','Dockerfile','execute.sh']) await copyFile('prototype/go/'+name, join(runtime,'go',name));
   await copyFile('NOTICE.md', join(runtime,'NOTICE.md'));
+  await copyFile('LICENSE', join(runtime,'LICENSE'));
   await writeFile(join(runtime,'LICENSE.go'),run('docker',['run','--rm','--entrypoint','cat','trypane-go-prototype:local-v1','/usr/local/go/LICENSE']));
-  const module = await import(pathToFileURL(join(host,'node_modules/sun-trypane/src/adapters/go-local.mjs')));
-  const pkg = JSON.parse(await readFile(join(host,'node_modules/sun-trypane/package.json'),'utf8'));
+  const module = await import(pathToFileURL(join(host,'node_modules/trypane/src/adapters/go-local.mjs')));
+  const pkg = JSON.parse(await readFile(join(host,'node_modules/trypane/package.json'),'utf8'));
   const image = 'trypane-go-prototype:local-v1';
   const metadata = { schemaVersion:1, bundleId:'go-local', bundleVersion:'0.1.0', sourceCommit:run('git',['rev-parse','HEAD']).trim(), buildVariant:'docker-cli-ipc-v1',
     libraryCompatibility:{ testedVersions:[pkg.version], adapterContract:1 }, protocol:'trypane-local-result-v1',
     engines:{ go:run('docker',['run','--rm','--entrypoint','go',image,'version']).trim() },
     toolchain:{ node:process.version, dockerImage:run('docker',['image','inspect',image,'--format','{{.Id}}']).trim() },
     entry:'go/run.mjs',deployment:{mode:'local-cli',requiredHeaders:[]},capabilities:module.goLocalCapabilities,
-    licenses:[{path:'NOTICE.md',component:'local runner evaluation source; SDK image separately provisioned'},{path:'LICENSE.go',component:'Go toolchain, image provisioned separately'}] };
+    licenses:[{path:'LICENSE',component:'TryPane source (Apache-2.0)'},{path:'NOTICE.md',component:'TryPane source notices; SDK image separately provisioned'},{path:'LICENSE.go',component:'Go toolchain, image provisioned separately'}] };
   await writeFile(join(root,'metadata.json'),JSON.stringify(metadata));
-  const cli=join(host,'node_modules/sun-trypane/tools/runtime-manifest-cli.mjs');
+  const cli=join(host,'node_modules/trypane/tools/runtime-manifest-cli.mjs');
   run(process.execPath,[cli,'create',runtime,join(root,'metadata.json')]);
   run(process.execPath,[cli,'verify',runtime]);
   run('tar',['-czf',resolve('dist/package/trypane-go-local-runtime-candidate.tar.gz'),'-C',runtime,'.']);
@@ -40,15 +41,15 @@ try {
   await writeFile(runtimeArchive+'.sha256',createHash('sha256').update(await readFile(runtimeArchive)).digest('hex')+'  trypane-go-local-runtime-candidate.tar.gz\n');
   const checks=[];
   for (const name of ['server.mjs','consumer.ts','index.html']) await copyFile('examples/go-local-consumer/'+name,join(host,name));
-  await writeFile(join(host,'types.mts'), `import { createGoLocalAdapter } from 'sun-trypane/adapters/go-local';
-import type { ScriptAdapter } from 'sun-trypane';
+  await writeFile(join(host,'types.mts'), `import { createGoLocalAdapter } from 'trypane/adapters/go-local';
+import type { ScriptAdapter } from 'trypane';
 const adapter: ScriptAdapter = createGoLocalAdapter({ runnerPath: '/runtime/go/run.mjs' });`);
   await writeFile(join(host,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,lib:['ES2022','DOM']},files:['consumer.ts','types.mts']}));
   run(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'-p',join(host,'tsconfig.json')]);
   await mkdir(join(host,'public'));
   await copyFile(join(host,'index.html'),join(host,'public/index.html'));
   await build({absWorkingDir:host,entryPoints:['consumer.ts'],outfile:join(host,'public/consumer.js'),bundle:true,format:'esm',platform:'browser',metafile:true}).then(result=>{
-    assert(Object.keys(result.metafile.inputs).every(path=>path==='consumer.ts'||path.startsWith('node_modules/sun-trypane/')));
+    assert(Object.keys(result.metafile.inputs).every(path=>path==='consumer.ts'||path.startsWith('node_modules/trypane/')));
   });
   checks.push('offline installed tarball; public exports and declarations; pane/CSS bundled only from installed package; independent runtime manifest/checksum');
   const fixture = await readFile('examples/go-local-consumer/check-api.mjs','utf8');
