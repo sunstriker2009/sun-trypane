@@ -1,9 +1,9 @@
 // Loopback-only example for trusted local snippets. Never publish this server.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { createPythonLocalAdapter } from 'sun-trypane/adapters/python-local';
-import { createCSharpLocalAdapter } from 'sun-trypane/adapters/csharp-local';
-import { createGoLocalAdapter } from 'sun-trypane/adapters/go-local';
+import { createPythonLocalAdapter } from 'trypane/adapters/python-local';
+import { createCSharpLocalAdapter } from 'trypane/adapters/csharp-local';
+import { createGoLocalAdapter } from 'trypane/adapters/go-local';
 const configured = JSON.parse(await readFile(process.argv[2], 'utf8'));
 const factories = { python: createPythonLocalAdapter, csharp: createCSharpLocalAdapter, go: createGoLocalAdapter };
 const adapters = new Map(Object.entries(configured).map(([id, value]) => [id, factories[value.language]({ runnerPath: value.runnerPath })]));

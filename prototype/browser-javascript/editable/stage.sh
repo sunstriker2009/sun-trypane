@@ -14,6 +14,8 @@ cp dist/src/adapters/{javascript.js,javascript-script.js} "$output/host/dist/src
 cp prototype/browser-javascript/frame.html "$output/runner/"
 cp prototype/browser-javascript/editable/frame.mjs "$output/runner/"
 cp dist/javascript-editable-runtime/* "$output/runner/"
+cp LICENSE NOTICE.md "$output/host/"
+cp LICENSE NOTICE.md "$output/runner/"
 git rev-parse HEAD > "$output/SOURCE-COMMIT.txt"
 cp prototype/browser-javascript/editable/README.md "$output/README.md"
 tar -czf dist/javascript-editable-candidate.tar.gz -C "$output" .

@@ -1,7 +1,7 @@
 // Loopback-only example for trusted local snippets. Never publish this server.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { createGoLocalAdapter } from 'sun-trypane/adapters/go-local';
+import { createGoLocalAdapter } from 'trypane/adapters/go-local';
 const adapter = createGoLocalAdapter({ runnerPath: process.argv[2] });
 const files = new Map([['/', ['index.html', 'text/html']], ['/consumer.js', ['consumer.js', 'text/javascript']], ['/consumer.css', ['consumer.css', 'text/css']]]);
 let active;

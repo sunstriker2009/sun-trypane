@@ -1,8 +1,8 @@
 # Independent script consumer
 
-This fixture demonstrates a consumer that uses only installed `sun-trypane` exports. It supports configured browser adapters or a loopback Node server for local C#, Python and Go. Runtime binaries stay outside the npm archive. See [acceptance evidence and scope](../../docs/CONSUMER-ACCEPTANCE.md).
+This fixture demonstrates a consumer that uses only installed `trypane` exports. It supports configured browser adapters or a loopback Node server for local C#, Python and Go. Runtime binaries stay outside the npm archive. See [acceptance evidence and scope](../../docs/CONSUMER-ACCEPTANCE.md).
 
-To try the local app, copy `consumer.ts`, `index.html` and `server.mjs` into an empty directory outside this checkout. Install the retained candidate tarball with `npm install --ignore-scripts /absolute/path/sun-trypane-0.2.0-dev.0.tgz`. Set `"type": "module"` in the new app's package.json. Install build tools with `npm install --save-dev esbuild@0.28.2 typescript@5.9.3`, then type-check and bundle:
+To try the local app, copy `consumer.ts`, `index.html` and `server.mjs` into an empty directory outside this checkout. Install the retained candidate tarball with `npm install --ignore-scripts /absolute/path/trypane-0.2.0-dev.0.tgz`. Set `"type": "module"` in the new app's package.json. Install build tools with `npm install --save-dev esbuild@0.28.2 typescript@5.9.3`, then type-check and bundle:
 
 ```sh
 npx tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --lib ES2022,DOM consumer.ts

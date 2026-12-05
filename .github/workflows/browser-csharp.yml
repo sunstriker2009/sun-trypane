@@ -14,6 +14,9 @@ on:
     paths:
       - '.github/workflows/browser-csharp.yml'
       - 'prototype/browser-csharp/**'
+      - 'tools/package-csharp-browser.mjs'
+      - 'LICENSE'
+      - 'NOTICE.md'
       - 'tests/browser/execution-probe.mjs'
       - 'demo/execution-probe.ts'
       - 'demo/editable-preview.ts'
@@ -117,7 +120,7 @@ jobs:
         with:
           name: csharp-browser-package-candidate
           path: |
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
             dist/package/trypane-csharp-browser-runtime-candidate.tar.gz
             dist/package/trypane-csharp-browser-runtime-candidate.tar.gz.sha256
           if-no-files-found: error

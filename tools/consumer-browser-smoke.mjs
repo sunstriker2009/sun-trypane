@@ -20,7 +20,7 @@ try {
  if(language!=='csharp'){
   const runtime=language==='javascript'?join(candidate.root,'runner'):join(candidate.root,'runtime');
   const expectations=join(candidate.root,'expected-runtime.json');await writeFile(expectations,JSON.stringify({libraryVersion:candidate.identity.version,protocol:language==='javascript'?'trypane-js-editable-v1':'trypane-python-v1',bundleId:language==='javascript'?'javascript-script':'python-browser-script'}));
-  run(process.execPath,[join(candidate.host,'node_modules/sun-trypane/tools/runtime-manifest-cli.mjs'),'verify',runtime,expectations]);
+  run(process.execPath,[join(candidate.host,'node_modules/trypane/tools/runtime-manifest-cli.mjs'),'verify',runtime,expectations]);
   runtimeIdentity=JSON.parse(await readFile(join(runtime,'runtime-manifest.json'),'utf8'));
  }
  const choice={id:language+'-browser',language,mode:'browser',frameUrl,...sample(language,'browser')};

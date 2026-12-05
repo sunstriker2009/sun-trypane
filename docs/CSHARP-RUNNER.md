@@ -4,8 +4,8 @@ The private package candidate exposes two C# adapters under the shared single-fi
 
 | Import | Factory | Environment |
 | --- | --- | --- |
-| sun-trypane/adapters/csharp-local | createCSharpLocalAdapter({ runnerPath }) | Node.js 24 plus provisioned CLI and Docker image |
-| sun-trypane/adapters/csharp | createCSharpScriptAdapter(frameUrl) | Browser plus separate isolated runtime origin |
+| trypane/adapters/csharp-local | createCSharpLocalAdapter({ runnerPath }) | Node.js 24 plus provisioned CLI and Docker image |
+| trypane/adapters/csharp | createCSharpScriptAdapter(frameUrl) | Browser plus separate isolated runtime origin |
 
 Use language csharp, source and optional preset stdin. Both factories return ScriptAdapter and can be used with RunController. The browser adapter can also be supplied directly to mountTryPane. For a browser pane backed by local execution, retain the existing loopback editor; the Node-only adapter must not be bundled into browser application code.
 
@@ -14,8 +14,8 @@ Use language csharp, source and optional preset stdin. Both factories return Scr
 Install the npm candidate tarball and obtain the matching csharp-local-package-candidate artifact. Extract its standalone runtime archive into a fresh directory, verify runtime-manifest.json and provision the Docker image using the included csharp/Dockerfile. The manifest records the tested SDK version and image identity; the source Dockerfile's SDK base tag is not an immutable image digest.
 
 ```js
-import { RunController } from 'sun-trypane';
-import { createCSharpLocalAdapter } from 'sun-trypane/adapters/csharp-local';
+import { RunController } from 'trypane';
+import { createCSharpLocalAdapter } from 'trypane/adapters/csharp-local';
 
 const adapter = createCSharpLocalAdapter({ runnerPath: '/absolute/runtime/csharp/run.mjs' });
 const controller = new RunController(adapter, state => {

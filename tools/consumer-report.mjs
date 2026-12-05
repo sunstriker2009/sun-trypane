@@ -27,7 +27,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const files=await readdir(directory,{recursive:true});const paths=files.filter(f=>/^consumer-acceptance-.*\.json$/.test(f.split('/').at(-1)));
  const reports=await Promise.all(paths.map(p=>readFile(join(directory,p),'utf8').then(JSON.parse)));
  const result=validateConsumerReports(reports,group==='browser'?browserRunners:localRunners);
- const archives=files.filter(f=>/sun-trypane-.*\.tgz$/.test(f));if(!archives.length)throw Error('Missing exact package archive.');
+ const archives=files.filter(f=>/^trypane-[^/]+\.tgz$/.test(f.split('/').at(-1)));if(!archives.length)throw Error('Missing exact package archive.');
  for(const archive of archives)if(createHash('sha256').update(await readFile(join(directory,archive))).digest('hex')!==result.identity.packageSha256)throw Error('Retained npm bytes differ from tested candidate.');
  await mkdir(resolve(output,'..'),{recursive:true});
  await writeFile(output,JSON.stringify(result,null,2)+'\n');console.log('M46_CANDIDATE_SHA256='+result.identity.packageSha256);console.log(JSON.stringify({group,sourceCommit:result.identity.sourceCommit,runners:result.runners.map(r=>r.id)}));

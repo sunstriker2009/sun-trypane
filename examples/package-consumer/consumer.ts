@@ -1,8 +1,8 @@
-import { RunController } from 'sun-trypane/core';
-import type { ScriptRequest, ScriptResult } from 'sun-trypane';
-import { mountTryPane } from 'sun-trypane/pane';
-import { createJavaScriptScriptAdapter } from 'sun-trypane/adapters/javascript';
-import 'sun-trypane/styles.css';
+import { RunController } from 'trypane/core';
+import type { ScriptRequest, ScriptResult } from 'trypane';
+import { mountTryPane } from 'trypane/pane';
+import { createJavaScriptScriptAdapter } from 'trypane/adapters/javascript';
+import 'trypane/styles.css';
 
 const source = document.querySelector<HTMLTextAreaElement>('#source')!;
 const stdin = document.querySelector<HTMLTextAreaElement>('#stdin')!;

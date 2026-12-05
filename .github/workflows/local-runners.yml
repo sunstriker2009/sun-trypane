@@ -20,6 +20,8 @@ on:
       - 'prototype/local-editor*'
       - 'src/**'
       - 'tsconfig.json'
+      - 'LICENSE'
+      - 'NOTICE.md'
       - 'package.json'
       - 'package-lock.json'
       - 'demo/demo.css'
@@ -99,7 +101,7 @@ jobs:
         with:
           name: csharp-local-package-candidate
           path: |
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
             dist/package/trypane-csharp-local-runtime-candidate.tar.gz
           if-no-files-found: error
       - name: Check the C# browser editor in Chromium
@@ -122,7 +124,7 @@ jobs:
         with:
           name: python-local-package-candidate
           path: |
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
             dist/package/trypane-python-local-runtime-candidate.tar.gz*
             dist/python-local-package-report.json
           if-no-files-found: error
@@ -135,7 +137,7 @@ jobs:
           name: go-local-package-candidate
           retention-days: 7
           path: |
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
             dist/package/trypane-go-local-runtime-candidate.tar.gz*
             dist/go-local-package-report.json
           if-no-files-found: error
@@ -153,5 +155,5 @@ jobs:
           path: |
             dist/m46-local-acceptance.json
             dist/consumer-acceptance-local.json
-            dist/package/sun-trypane-*.tgz
+            dist/package/trypane-*.tgz
           if-no-files-found: error

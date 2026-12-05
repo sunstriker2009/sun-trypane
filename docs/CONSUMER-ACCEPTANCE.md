@@ -4,12 +4,12 @@ M46 uses a small application installed outside the repository from `npm pack`. I
 
 | Language | Environment | Public adapter | Runtime provisioning |
 | --- | --- | --- | --- |
-| JavaScript | Browser | `sun-trypane/adapters/javascript` | Separate QuickJS frame/worker/Wasm archive; exact permitted application origin. |
-| C# | Browser | `sun-trypane/adapters/csharp` | Separately hosted isolated compiler/runtime frame; exact permitted application origin. |
-| Python | Browser | `sun-trypane/adapters/python` | Separate pinned Pyodide opaque-frame runtime; required CSP and script integrity. |
-| C# | Local Node/Docker | `sun-trypane/adapters/csharp-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
-| Python | Local Node/Docker | `sun-trypane/adapters/python-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
-| Go | Local Node/Docker | `sun-trypane/adapters/go-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
+| JavaScript | Browser | `trypane/adapters/javascript` | Separate QuickJS frame/worker/Wasm archive; exact permitted application origin. |
+| C# | Browser | `trypane/adapters/csharp` | Separately hosted isolated compiler/runtime frame; exact permitted application origin. |
+| Python | Browser | `trypane/adapters/python` | Separate pinned Pyodide opaque-frame runtime; required CSP and script integrity. |
+| C# | Local Node/Docker | `trypane/adapters/csharp-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
+| Python | Local Node/Docker | `trypane/adapters/python-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
+| Go | Local Node/Docker | `trypane/adapters/go-local` | Verified CLI archive, absolute trusted runner path and pinned image. |
 
 C# browser acceptance is limited to the existing trimmed runtime. A separate numeric-parsing probe compiles but reports a generic invocation exception; the inner cause is unavailable. The report retains this result, while the supported sample uses input-driven conditional arithmetic. Framework reference availability does not establish full method compatibility. See the [C# guide](CSHARP-RUNNER.md).
 

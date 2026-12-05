@@ -14,13 +14,17 @@ export async function prepareConsumer(scriptPath='consumer.js') {
   const archive=resolve('dist/package',packed.filename),packageSha256=createHash('sha256').update(await readFile(archive)).digest('hex');
   await writeFile(join(host,'package.json'),'{"name":"independent-script-consumer","private":true,"type":"module"}');
   run('npm',['install','--offline','--ignore-scripts','--no-audit','--no-fund',archive],host);
+  const installed=join(host,'node_modules/trypane');
+  const metadata=JSON.parse(await readFile(join(installed,'package.json'),'utf8'));
+  assert.equal(metadata.name,'trypane');assert.equal(metadata.author,'sunsurfer');assert.equal(metadata.license,'Apache-2.0');assert.equal(metadata.private,true);
+  for(const name of ['LICENSE','NOTICE.md'])assert.equal(await readFile(join(installed,name),'utf8'),await readFile(join(repo,name),'utf8'));
   for(const name of ['consumer.ts','server.mjs'])await copyFile('examples/independent-consumer/'+name,join(host,name));
   await writeFile(join(host,'index.html'),(await readFile('examples/independent-consumer/index.html','utf8')).replace('__CONSUMER_SCRIPT__',scriptPath));
   await writeFile(join(host,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',strict:true,noEmit:true,lib:['ES2022','DOM']},files:['consumer.ts']}));
   run(process.execPath,[join(repo,'node_modules/typescript/bin/tsc'),'-p',join(host,'tsconfig.json')]);
   const outfile=join(host,scriptPath);await mkdir(resolve(outfile,'..'),{recursive:true});
   const bundled=await build({absWorkingDir:host,entryPoints:['consumer.ts'],outfile,bundle:true,format:'esm',platform:'browser',target:'es2022',metafile:true});
-  assert(Object.keys(bundled.metafile.inputs).every(p=>p==='consumer.ts'||p.startsWith('node_modules/sun-trypane/')));
+  assert(Object.keys(bundled.metafile.inputs).every(p=>p==='consumer.ts'||p.startsWith('node_modules/trypane/')));
   await copyFile(outfile.replace(/\.js$/,'.css'),join(host,'consumer.css'));
   return {root,host,archive,identity:{package:packed.filename,version:packed.version,packageSha256,sourceCommit:run('git',['rev-parse','HEAD']).trim(),platform:process.platform,node:process.version},cleanup:()=>rm(root,{recursive:true,force:true})};
  }catch(error){await rm(root,{recursive:true,force:true});throw error;}

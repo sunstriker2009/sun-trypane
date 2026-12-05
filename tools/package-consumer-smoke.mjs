@@ -22,19 +22,22 @@ try {
   const host = join(root, 'host'); await mkdir(host);
   await writeFile(join(host, 'package.json'), '{"name":"independent-script-example","private":true,"type":"module"}\n');
   run('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', archive], host);
-  const installed = join(host, 'node_modules/sun-trypane');
+  const installed = join(host, 'node_modules/trypane');
   const pkg = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
-  assert.equal(pkg.private, true); assert.equal(pkg.license, 'UNLICENSED');
+  assert.equal(pkg.private, true); assert.equal(pkg.license, 'Apache-2.0');
+  assert.equal(pkg.name, 'trypane'); assert.equal(pkg.author, 'sunsurfer');
+  assert.equal(await readFile(join(installed, 'LICENSE'), 'utf8'), await readFile('LICENSE', 'utf8'));
+  assert.equal(await readFile(join(installed, 'NOTICE.md'), 'utf8'), await readFile('NOTICE.md', 'utf8'));
   assert(!pkg.dependencies && !pkg.optionalDependencies && !pkg.peerDependencies, 'No consumer runtime dependencies');
   // Public exports must resolve without repository files or a DOM.
-  run(process.execPath, ['--input-type=module', '-e', `for (const name of ['sun-trypane','sun-trypane/core','sun-trypane/pane','sun-trypane/adapters/javascript','sun-trypane/adapters/regex','sun-trypane/adapters/csharp','sun-trypane/adapters/csharp-local','sun-trypane/adapters/python-local','sun-trypane/adapters/python','sun-trypane/adapters/go-local']) await import(name);`], host);
+  run(process.execPath, ['--input-type=module', '-e', `for (const name of ['trypane','trypane/core','trypane/pane','trypane/adapters/javascript','trypane/adapters/regex','trypane/adapters/csharp','trypane/adapters/csharp-local','trypane/adapters/python-local','trypane/adapters/python','trypane/adapters/go-local']) await import(name);`], host);
   await copyFile('examples/package-consumer/consumer.ts', join(host, 'consumer.ts'));
   await copyFile('examples/package-consumer/index.html', join(host, 'index.html'));
   await writeFile(join(host, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true, lib: ['ES2022', 'DOM'] }, files: ['consumer.ts'] }));
   run(process.execPath, [join(repo, 'node_modules/typescript/bin/tsc'), '-p', join(host, 'tsconfig.json')]);
   const editor = join(host, 'dist/prototype/browser-javascript/editable/editor.js');
   await build({ absWorkingDir: host, entryPoints: ['consumer.ts'], outfile: editor, bundle: true, format: 'esm', platform: 'browser', metafile: true }).then(async result => {
-    assert(Object.keys(result.metafile.inputs).every(path => path === 'consumer.ts' || path.startsWith('node_modules/sun-trypane/')), 'Consumer uses only installed public package');
+    assert(Object.keys(result.metafile.inputs).every(path => path === 'consumer.ts' || path.startsWith('node_modules/trypane/')), 'Consumer uses only installed public package');
     await writeFile(join(root, 'bundle-inputs.json'), JSON.stringify(result.metafile.inputs));
   });
   await copyFile(editor.replace(/\.js$/, '.css'), join(host, 'demo.css'));
@@ -48,7 +51,7 @@ try {
     libraryCompatibility: { testedVersions: [pkg.version], adapterContract: 1 }, protocol: 'trypane-js-editable-v1',
     engines: { quickjs: '0.32.0' }, toolchain: { node: process.version, esbuild: '0.28.2' }, entry: 'frame.html',
     deployment: { mode: 'isolated-frame', requiredHeaders: ['Content-Security-Policy: exact app origin and reviewed frame/worker policies', 'X-Content-Type-Options: nosniff'] },
-    capabilities: javaScriptCapabilities, licenses: [ { path: 'QUICKJS-CORE-LICENSE.txt', component: 'quickjs-emscripten-core' }, { path: 'QUICKJS-WASM-LICENSE.txt', component: '@jitl/quickjs-wasmfile-release-sync' } ] };
+    capabilities: javaScriptCapabilities, licenses: [ { path: 'LICENSE', component: 'TryPane source (Apache-2.0)' }, { path: 'NOTICE.md', component: 'TryPane source notices' }, { path: 'QUICKJS-CORE-LICENSE.txt', component: 'quickjs-emscripten-core' }, { path: 'QUICKJS-WASM-LICENSE.txt', component: '@jitl/quickjs-wasmfile-release-sync' } ] };
   await writeFile(join(root, 'metadata.json'), JSON.stringify(metadata));
   const cli = join(installed, 'tools/runtime-manifest-cli.mjs');
   run(process.execPath, [cli, 'create', join(root, 'runner'), join(root, 'metadata.json')], host);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { RunController } from 'sun-trypane';
-import { createPythonLocalAdapter } from 'sun-trypane/adapters/python-local';
+import { RunController } from 'trypane';
+import { createPythonLocalAdapter } from 'trypane/adapters/python-local';
 const states = []; let entered;
 const controller = new RunController(createPythonLocalAdapter({ runnerPath: process.argv[2] }), state => states.push(state), output => { if (output.text.includes('Running')) entered?.(); });
 const execute = async (source, stdin = '') => {

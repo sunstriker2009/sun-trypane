@@ -1,10 +1,10 @@
-import { RunController } from 'sun-trypane/core';
-import type { ScriptAdapter, ScriptRequest, ScriptResult } from 'sun-trypane';
-import { mountTryPane } from 'sun-trypane/pane';
-import { createJavaScriptScriptAdapter } from 'sun-trypane/adapters/javascript';
-import { createCSharpScriptAdapter } from 'sun-trypane/adapters/csharp';
-import { createPythonScriptAdapter } from 'sun-trypane/adapters/python';
-import 'sun-trypane/styles.css';
+import { RunController } from 'trypane/core';
+import type { ScriptAdapter, ScriptRequest, ScriptResult } from 'trypane';
+import { mountTryPane } from 'trypane/pane';
+import { createJavaScriptScriptAdapter } from 'trypane/adapters/javascript';
+import { createCSharpScriptAdapter } from 'trypane/adapters/csharp';
+import { createPythonScriptAdapter } from 'trypane/adapters/python';
+import 'trypane/styles.css';
 
 type Choice = { id: string; language: string; mode: 'local' | 'browser'; frameUrl?: string; endpoint?: string; source: string; stdin: string };
 const source = document.querySelector<HTMLTextAreaElement>('#source')!;
