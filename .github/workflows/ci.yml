@@ -241,6 +241,10 @@ jobs:
         with:
           go-version: '1.26.x'
           cache: false
+      - name: Verify the fixed Go Regex runtime
+        run: |
+          GO111MODULE=off GOTOOLCHAIN=local go test ./runtime/go-regex
+          bash runtime/go-regex/build.sh "$RUNNER_TEMP/trypane-go-regex"
       - name: Build the browser Go demo
         run: bash prototype/browser-go/build.sh
       - name: Build and unit-test the Go type-checking spike
