@@ -249,6 +249,10 @@ jobs:
         run: |
           GO111MODULE=off GOTOOLCHAIN=local go test ./runtime/encoding/go
           bash runtime/encoding/go/build.sh "$RUNNER_TEMP/trypane-go-encoding"
+      - name: Verify the fixed Go CSV runtime
+        run: |
+          GO111MODULE=off GOTOOLCHAIN=local go test ./runtime/csv/go
+          bash runtime/csv/go/build.sh "$RUNNER_TEMP/trypane-go-csv"
       - name: Build the browser Go demo
         run: bash prototype/browser-go/build.sh
       - name: Build and unit-test the Go type-checking spike
