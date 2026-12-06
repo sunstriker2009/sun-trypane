@@ -102,3 +102,13 @@ For the current JavaScript adapter the host has a 15-second overall request dead
 This contract selects separate runtime archives and explicit URL configuration, documents the existing provisionable bundles and establishes the manifest/compatibility requirements for M41. A clean extracted JavaScript candidate contains both host and runtime, their compiled imports, Wasm, source marker and license/version records; it has no dependency on an external application repository. Existing CI verifies this archive on separate test origins and against the current hosted runtime.
 
 M41 delivers npm exports, portable manifest/integrity tooling and the clean JavaScript package-consumer proof. M42–M45 productize language-specific runners; M46 provides independent consumer acceptance for each claimed release combination. This design does not publish an npm package, create a hosted runtime service or broaden the capabilities of an operation-only bundle.
+
+### Fixed JavaScript Regex worker
+
+Serve `runtime/javascript-regex/regex-worker.mjs` from the installed package as
+a browser module worker and pass its URL to `RegexAdapter`. It accepts pattern
+and text strings and the fixed operations `first`, `all`, and `validate`.
+It does not evaluate editable JavaScript. It uses native ECMAScript RegExp with
+UTF-16 indices, limits each field to 10,000 UTF-16 units, and returns up to
+100 matches within a bounded result size. The adapter owns cancellation and
+the run deadline, terminating the worker if needed.

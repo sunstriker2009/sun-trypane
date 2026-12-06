@@ -79,6 +79,7 @@
     "dist/src/**/*.js",
     "dist/src/**/*.d.ts",
     "src/pane.css",
+    "runtime/javascript-regex/regex-worker.mjs",
     "tools/runtime-manifest.mjs",
     "tools/runtime-manifest-cli.mjs",
     "docs/PACKAGE-CANDIDATE.md",
