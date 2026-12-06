@@ -14,7 +14,8 @@ const outputDir = resolve('dist/audit');
 await mkdir(outputDir, { recursive: true });
 const root = await mkdtemp(join(tmpdir(), 'trypane-codefolio-audit-'));
 const image = 'trypane-csharp-prototype:local-v2';
-const records = [];
+const records = [], profileRecords = [];
+const profileImage = 'trypane-csharp-prototype:csvhelper-33.1.0';
 
 try {
   const [pack] = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', root]));
@@ -35,9 +36,13 @@ try {
   const { RunController } = await import(pathToFileURL(join(core, 'dist/src/index.js')).href);
   const { createCSharpLocalAdapter } = await import(pathToFileURL(join(core, 'src/adapters/csharp-local.mjs')).href);
   const runnerPath = join(runtime, 'csharp/run.mjs');
+  const profilePath = join(runtime, 'csharp/csvhelper/run.mjs');
+  await mkdir(join(runtime, 'csharp/csvhelper'));
+  await copyFile('prototype/csharp/csvhelper/run.mjs', profilePath);
   let state, onStarted;
-  const controller = new RunController(createCSharpLocalAdapter({ runnerPath }), value => { state = value; },
+  const makeController = runnerPath => new RunController(createCSharpLocalAdapter({ runnerPath }), value => { state = value; },
     entry => { if (entry.stream === 'stdout' && entry.text.includes('audit started')) onStarted?.(); });
+  let controller = makeController(runnerPath);
 
   async function execute(source, stdin = '') {
     await controller.start(() => ({ language: 'csharp', source, stdin }));
@@ -62,6 +67,25 @@ try {
       console.log(sample.id + ': ' + result.outcome + (matched ? ' (as expected)' : ' (unexpected)'));
     }
 
+    controller.dispose();
+    controller = makeController(profilePath);
+    for (const sample of corpus.samples) {
+      const result = await execute(sample.source);
+      const matched = result.outcome === 'completed' && result.stdout === sample.expectedStdout;
+      profileRecords.push({ id: sample.id, outcome: result.outcome, matched, exitCode: result.exitCode,
+        stdout: result.stdout, stderr: result.stderr, diagnostics: result.diagnostics });
+      console.log('CsvHelper profile ' + sample.id + ': ' + result.outcome + (matched ? ' (expected output)' : ' (unexpected)'));
+    }
+    for (const directive of ['#:package CsvHelper@33.0.0', '#:package Newtonsoft.Json@13.0.3']) {
+      const result = await execute(directive + '\nConsole.WriteLine("should not run");');
+      assert.equal(result.outcome, 'script-error');
+      assert.equal(result.stdout, '');
+      assert.match(result.stderr, /Unsupported file directive/);
+    }
+    const crlf = await execute('#:package CsvHelper@33.1.0\r\nusing CsvHelper;\r\nConsole.WriteLine(typeof(CsvParser).Name);');
+    assert.equal(crlf.outcome, 'completed');
+    assert.equal(crlf.stdout, 'CsvParser\n');
+
     const started = new Promise(resolve => { onStarted = resolve; });
     const active = controller.start(() => ({
       language: 'csharp', source: 'Console.WriteLine("audit started"); System.Threading.Thread.Sleep(5000);',
@@ -81,22 +105,27 @@ try {
       packageIntegrity: pack.integrity,
       sdk: run('docker', ['run', '--rm', '--network=none', '--entrypoint', 'dotnet', image, '--version']).trim(),
       image: run('docker', ['image', 'inspect', image, '--format', '{{.Id}}']).trim(),
-      controls: ['numeric preset stdin', 'separate stderr', 'cancellation and recovery'],
-      records,
+      profileImage: run('docker', ['image', 'inspect', profileImage, '--format', '{{.Id}}']).trim(),
+      profilePackage: 'CsvHelper@33.1.0',
+      controls: ['numeric preset stdin', 'separate stderr', 'profile cancellation and recovery',
+        'unapproved package and version rejection', 'exact CRLF marker'],
+      records, profileRecords,
     };
     await writeFile(join(outputDir, 'codefolio-csharp-local.json'), JSON.stringify(report, null, 2) + '\n');
     const successes = records.filter(r => r.matched && r.expectation === 'expected output').length;
     const blocked = records.filter(r => r.matched && r.expectation === 'dependency rejection').length;
+    const profileSuccesses = profileRecords.filter(r => r.matched).length;
     if (process.env.GITHUB_STEP_SUMMARY) {
-      const rows = records.map(r => '| `' + r.id + '` | ' + r.outcome + ' | ' + (r.matched ? 'Yes' : 'No') + ' |');
+      const rows = records.map((r, index) => '| `' + r.id + '` | ' + r.outcome + ' | ' + (profileRecords[index].matched ? 'Expected output' : 'Unexpected') + ' |');
       await appendFile(process.env.GITHUB_STEP_SUMMARY, [
         '### CodeFolio C# local adapter audit',
-        '', successes + ' expected outputs; ' + blocked + ' expected dependency rejections; .NET SDK ' + report.sdk + '.',
-        '', '| Example | Outcome | Matched expectation? |', '| --- | --- | --- |', ...rows, '',
+        '', successes + '/16 default outputs; ' + blocked + ' expected default dependency rejections; ' + profileSuccesses + '/16 CsvHelper profile outputs. .NET SDK ' + report.sdk + '.',
+        '', '| Example | Package-free outcome | CsvHelper profile |', '| --- | --- | --- |', ...rows, '',
       ].join('\n'));
     }
     assert.equal(successes, 13, 'SDK-only examples must produce expected output');
     assert.equal(blocked, 3, 'CSV examples require a package unavailable in this profile');
-    console.log('VERIFIED: 13/16 expected outputs; 3/16 rejected at compilation for the unavailable package profile. Preset stdin, stderr, cancellation, and recovery passed.');
+    assert.equal(profileSuccesses, 16, 'The pinned CsvHelper profile must pass all 16 examples');
+    console.log('VERIFIED: default 13/16 with 3 dependency rejections; CsvHelper profile 16/16. Unapproved package and version rejected; cancellation and recovery passed.');
   } finally { controller.dispose(); }
 } finally { await rm(root, { recursive: true, force: true }); }
