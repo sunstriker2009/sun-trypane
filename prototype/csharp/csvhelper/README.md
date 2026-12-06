@@ -1,10 +1,34 @@
 # Opt-in CsvHelper local profile
 
-Provision the image with `bash prototype/csharp/csvhelper/build.sh` on a
-machine with Docker, curl, and sha256sum. Provisioning downloads
-CsvHelper 33.1.0, verifies its SHA-256, and restores the locked package into a
-read-only image cache. The default package-free image and entry point are
-unchanged.
+## Set up and verify from a Git checkout
+
+From the TryPane checkout, run:
+
+```sh
+bash prototype/csharp/csvhelper/check-desktop.sh
+```
+
+Use Bash, Git, Node.js 24+ with npm, curl, `sha256sum` or `shasum`,
+and a running **local** Docker engine in Linux-container mode. You don't
+need to install .NET on the host. First setup needs internet access to
+fetch build tools, SDK base images, and the pinned CsvHelper package.
+Use a clean checkout: the command runs `npm ci`, builds both local images,
+and runs the 16 committed examples through an installed copy of TryPane.
+It needs no CodeFolio checkout, manual paths, or listener. Compilation and
+execution inside the containers remain offline. GitHub Actions exercises
+this same command on Linux; macOS Docker Desktop and Windows WSL have not
+been verified by that check.
+
+A successful run reports **16/16** for the opt-in CsvHelper profile and
+**13/16** plus three expected dependency rejections for the package-free
+profile. The JSON report is at `dist/audit/codefolio-csharp-local.json`.
+The audit also checks stdin, stderr, cancellation and recovery, and
+rejection of unapproved dependencies.
+
+To build only the opt-in image, use
+`bash prototype/csharp/csvhelper/build.sh`. It verifies the SHA-256 of
+CsvHelper 33.1.0 before building and restores the locked package into a
+read-only image cache. The package-free image remains the default.
 
 Configure the existing `createCSharpLocalAdapter` with the trusted absolute
 path to `prototype/csharp/csvhelper/run.mjs` to select this profile. The

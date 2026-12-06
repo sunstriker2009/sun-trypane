@@ -29,6 +29,10 @@ await controller.start(() => ({
 controller.dispose();
 ```
 
+For a fresh checkout, the [desktop quickstart](https://github.com/sunstriker2009/sun-trypane/tree/main/prototype/csharp/csvhelper)
+builds the default and opt-in CsvHelper images and verifies both with the
+committed C# examples. The host does not need a .NET SDK.
+
 The configured CLI path is trusted application configuration, never guest input. The local runtime archive preserves run.mjs, the shared container runner and limits, Dockerfile, project/configuration and execution script. It is separate from the npm library and contains no SDK image. Keep the listener local and use trusted snippets; this does not introduce a hosted execution endpoint.
 
 Source/stdin each allow 32 KiB UTF-8. The CLI limits combined guest output to 64 KiB, with a bounded runner diagnostic afterward; the adapter independently caps its capture at 65 KiB. Compilation/execution has the existing 30-second attach budget. Docker operations retain separate 8-second limits. Docker caps container memory at 768 MiB, not host Node memory. Existing CPU/process/read-only filesystem/network restrictions are unchanged.
