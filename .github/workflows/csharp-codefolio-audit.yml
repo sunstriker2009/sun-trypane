@@ -1,0 +1,33 @@
+name: CodeFolio C# local adapter audit
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/csharp-codefolio-audit.yml'
+      - 'tests/fixtures/codefolio-csharp-corpus.json'
+      - 'tools/csharp-codefolio-audit.mjs'
+      - 'prototype/csharp/csvhelper/**'
+permissions:
+  contents: read
+jobs:
+  verify-local-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Build the existing local runner image
+        run: docker build -t trypane-csharp-prototype:local-v2 prototype/csharp
+      - name: Provision the pinned CsvHelper profile
+        run: bash prototype/csharp/csvhelper/build.sh
+      - name: Run the CodeFolio C# corpus through both installed local profiles
+        run: node tools/csharp-codefolio-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codefolio-csharp-local-audit
+          path: dist/audit/codefolio-csharp-local.json
+          if-no-files-found: ignore
