@@ -18,13 +18,9 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Build the existing local runner image
-        run: docker build -t trypane-csharp-prototype:local-v2 prototype/csharp
-      - name: Provision the pinned CsvHelper profile
-        run: bash prototype/csharp/csvhelper/build.sh
-      - name: Run the CodeFolio C# corpus through both installed local profiles
-        run: node tools/csharp-codefolio-audit.mjs
+      - name: Run the desktop setup and verification from a clean checkout
+        working-directory: ${{ runner.temp }}
+        run: bash "$GITHUB_WORKSPACE/prototype/csharp/csvhelper/check-desktop.sh"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
