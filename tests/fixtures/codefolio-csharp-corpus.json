@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "ab4e33ee24e83ce630774572d628b19b698160da",
+  "samples": [
+    {
+      "id": "regex/structured-log-line",
+      "source": "using System;\nusing System.Text.RegularExpressions;\n\nvar match = Regex.Match(\"2026-11-22T14:05:17Z WARN Cache miss for order 42\", \"\\\\A(?:([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)[ \\\\t]+(TRACE|DEBUG|INFO|WARN|ERROR|FATAL)[ \\\\t]+([^ \\\\t\\\\r\\\\n][^\\\\r\\\\n]*))\\\\z\");\nif (match.Success)\n    Console.WriteLine(match.Groups[1].Value);",
+      "expectedStdout": "2026-11-22T14:05:17Z\n"
+    },
+    {
+      "id": "regex/key-value-field",
+      "source": "using System;\nusing System.Text.RegularExpressions;\n\nvar match = Regex.Match(\"host=api-1 env=prod\", \"(?:^|[ \\\\t\\\\r\\\\n])([A-Za-z_][A-Za-z0-9_.-]*)=([^ \\\\t\\\\r\\\\n\\\"'][^ \\\\t\\\\r\\\\n]*)\");\nif (match.Success)\n    Console.WriteLine(match.Groups[1].Value);",
+      "expectedStdout": "host\n"
+    },
+    {
+      "id": "regex/double-quoted-string",
+      "source": "using System;\nusing System.Text.RegularExpressions;\n\nvar match = Regex.Match(\"name=\\\"Ada \\\\\\\"A\\\\\\\" Lovelace\\\"\", \"\\\"((?:[^\\\"\\\\\\\\\\\\r\\\\n]|\\\\\\\\[^\\\\r\\\\n])*)\\\"\");\nif (match.Success)\n    Console.WriteLine(match.Groups[1].Value);",
+      "expectedStdout": "Ada \\\"A\\\" Lovelace\n"
+    },
+    {
+      "id": "date-time/format-date",
+      "source": "using System;\nusing System.Globalization;\n\nvar input = \"2026-11-22T03:30:00Z\";\nvar instant = DateTimeOffset.ParseExact(input, \"yyyy-MM-dd'T'HH:mm:ss'Z'\",\n    CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);\nConsole.WriteLine(instant.ToString(\"yyyy-MM-dd\", CultureInfo.InvariantCulture));",
+      "expectedStdout": "2026-11-22\n"
+    },
+    {
+      "id": "date-time/utc-to-toronto",
+      "source": "using System;\nusing System.Globalization;\n\nvar input = \"2026-07-01T12:00:00Z\";\nvar instant = DateTimeOffset.ParseExact(input, \"yyyy-MM-dd'T'HH:mm:ss'Z'\",\n    CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);\nvar zone = TimeZoneInfo.FindSystemTimeZoneById(\"America/Toronto\");\nvar local = TimeZoneInfo.ConvertTime(instant, zone);\nConsole.WriteLine(local.ToString(\"yyyy-MM-dd'T'HH:mm:sszzz\", CultureInfo.InvariantCulture));",
+      "expectedStdout": "2026-07-01T08:00:00-04:00\n"
+    },
+    {
+      "id": "date-time/parse-date",
+      "source": "using System;\nusing System.Globalization;\n\nvar input = \"03/07/2026\";\nvar date = DateOnly.ParseExact(input, \"dd/MM/yyyy\", CultureInfo.InvariantCulture);\nConsole.WriteLine(date.ToString(\"yyyy-MM-dd\", CultureInfo.InvariantCulture));",
+      "expectedStdout": "2026-07-03\n"
+    },
+    {
+      "id": "encoding/url-component",
+      "source": "using System;\n\nvar input = \"München / 東京 +?\";\nConsole.WriteLine(Uri.EscapeDataString(input));",
+      "expectedStdout": "M%C3%BCnchen%20%2F%20%E6%9D%B1%E4%BA%AC%20%2B%3F\n"
+    },
+    {
+      "id": "encoding/base64-utf8",
+      "source": "using System;\nusing System.Text;\n\nvar input = \"café ☀️\";\nvar encoded = Convert.ToBase64String(Encoding.UTF8.GetBytes(input));\nvar decoded = Encoding.UTF8.GetString(Convert.FromBase64String(encoded));\nConsole.WriteLine($\"Base64: {encoded}\");\nConsole.WriteLine($\"Decoded: {decoded}\");",
+      "expectedStdout": "Base64: Y2Fmw6kg4piA77iP\nDecoded: café ☀️\n"
+    },
+    {
+      "id": "encoding/json-string",
+      "source": "using System;\nusing System.Text.Json;\n\nvar input = \"Line 1\\n\\\"quoted\\\" \\\\ Tab\\t\";\nConsole.WriteLine(JsonSerializer.Serialize(input));",
+      "expectedStdout": "\"Line 1\\n\\u0022quoted\\u0022 \\\\ Tab\\t\"\n"
+    },
+    {
+      "id": "csv/quoted-commas",
+      "source": "#:package CsvHelper@33.1.0\nusing System;\nusing System.Collections.Generic;\nusing System.Globalization;\nusing System.IO;\nusing System.Text.Json;\nusing System.Text.Json.Serialization;\nusing CsvHelper;\n\nusing var reader = new StringReader(\"name,location\\nAri,\\\"Toronto, Canada\\\"\");\nusing var parser = new CsvParser(reader, CultureInfo.InvariantCulture);\nvar rows = new List<string[]>();\nwhile (parser.Read())\n    rows.Add(parser.Record!);\nConsole.WriteLine(JsonSerializer.Serialize(rows, CsvJsonContext.Default.ListStringArray));\n\n[JsonSerializable(typeof(List<string[]>))]\ninternal partial class CsvJsonContext : JsonSerializerContext { }",
+      "expectedStdout": "[[\"name\",\"location\"],[\"Ari\",\"Toronto, Canada\"]]\n",
+      "expectedDependencyRejection": true
+    },
+    {
+      "id": "csv/escaped-quotes",
+      "source": "#:package CsvHelper@33.1.0\nusing System;\nusing System.Collections.Generic;\nusing System.Globalization;\nusing System.IO;\nusing System.Text.Json;\nusing System.Text.Json.Serialization;\nusing CsvHelper;\n\nusing var reader = new StringReader(\"name,note\\nAri,\\\"She said \\\"\\\"hello\\\"\\\".\\\"\");\nusing var parser = new CsvParser(reader, CultureInfo.InvariantCulture);\nvar rows = new List<string[]>();\nwhile (parser.Read())\n    rows.Add(parser.Record!);\nConsole.WriteLine(JsonSerializer.Serialize(rows, CsvJsonContext.Default.ListStringArray));\n\n[JsonSerializable(typeof(List<string[]>))]\ninternal partial class CsvJsonContext : JsonSerializerContext { }",
+      "expectedStdout": "[[\"name\",\"note\"],[\"Ari\",\"She said \\u0022hello\\u0022.\"]]\n",
+      "expectedDependencyRejection": true
+    },
+    {
+      "id": "csv/multiline-fields",
+      "source": "#:package CsvHelper@33.1.0\nusing System;\nusing System.Collections.Generic;\nusing System.Globalization;\nusing System.IO;\nusing System.Text.Json;\nusing System.Text.Json.Serialization;\nusing CsvHelper;\n\nusing var reader = new StringReader(\"id,note\\n42,\\\"Side door\\nRing once\\\"\\n43,Reception\");\nusing var parser = new CsvParser(reader, CultureInfo.InvariantCulture);\nvar rows = new List<string[]>();\nwhile (parser.Read())\n    rows.Add(parser.Record!);\nConsole.WriteLine(JsonSerializer.Serialize(rows, CsvJsonContext.Default.ListStringArray));\n\n[JsonSerializable(typeof(List<string[]>))]\ninternal partial class CsvJsonContext : JsonSerializerContext { }",
+      "expectedStdout": "[[\"id\",\"note\"],[\"42\",\"Side door\\nRing once\"],[\"43\",\"Reception\"]]\n",
+      "expectedDependencyRejection": true
+    },
+    {
+      "id": "xpath/filter-elements",
+      "source": "using System;\nusing System.IO;\nusing System.Xml;\nusing System.Xml.XPath;\n\nusing var reader = XmlReader.Create(new StringReader(\"<catalog>\\n  <book id=\\\"b1\\\"><title>The Hobbit</title><price>12</price></book>\\n  <book id=\\\"b2\\\"><title>Kindred</title><price>18</price></book>\\n</catalog>\"),\n    new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });\nvar navigator = new XPathDocument(reader, XmlSpace.Preserve).CreateNavigator();\nvar namespaces = new XmlNamespaceManager(navigator.NameTable);\nvar result = navigator.Evaluate(\"/catalog/book[price > 15]\", namespaces);\nif (result is XPathNodeIterator nodes)\n{\n    while (nodes.MoveNext())\n    {\n        var node = nodes.Current!;\n        Console.WriteLine(node.NodeType == XPathNodeType.Element ? node.OuterXml : node.Value);\n    }\n}\nelse Console.WriteLine(result);",
+      "expectedStdout": "<book id=\"b2\">\n  <title>Kindred</title>\n  <price>18</price>\n</book>\n"
+    },
+    {
+      "id": "xpath/read-attributes",
+      "source": "using System;\nusing System.IO;\nusing System.Xml;\nusing System.Xml.XPath;\n\nusing var reader = XmlReader.Create(new StringReader(\"<catalog>\\n  <book id=\\\"b1\\\"><title>The Hobbit</title><price>12</price></book>\\n  <book id=\\\"b2\\\"><title>Kindred</title><price>18</price></book>\\n</catalog>\"),\n    new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });\nvar navigator = new XPathDocument(reader, XmlSpace.Preserve).CreateNavigator();\nvar namespaces = new XmlNamespaceManager(navigator.NameTable);\nvar result = navigator.Evaluate(\"//book/@id\", namespaces);\nif (result is XPathNodeIterator nodes)\n{\n    while (nodes.MoveNext())\n    {\n        var node = nodes.Current!;\n        Console.WriteLine(node.NodeType == XPathNodeType.Element ? node.OuterXml : node.Value);\n    }\n}\nelse Console.WriteLine(result);",
+      "expectedStdout": "b1\nb2\n"
+    },
+    {
+      "id": "xpath/namespaced-text",
+      "source": "using System;\nusing System.IO;\nusing System.Xml;\nusing System.Xml.XPath;\n\nusing var reader = XmlReader.Create(new StringReader(\"<catalog xmlns=\\\"urn:books\\\"><book><title>Kindred</title></book></catalog>\"),\n    new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });\nvar navigator = new XPathDocument(reader, XmlSpace.Preserve).CreateNavigator();\nvar namespaces = new XmlNamespaceManager(navigator.NameTable);\nnamespaces.AddNamespace(\"b\", \"urn:books\");\nvar result = navigator.Evaluate(\"/b:catalog/b:book/b:title/text()\", namespaces);\nif (result is XPathNodeIterator nodes)\n{\n    while (nodes.MoveNext())\n    {\n        var node = nodes.Current!;\n        Console.WriteLine(node.NodeType == XPathNodeType.Element ? node.OuterXml : node.Value);\n    }\n}\nelse Console.WriteLine(result);",
+      "expectedStdout": "Kindred\n"
+    },
+    {
+      "id": "xpath/count-matches",
+      "source": "using System;\nusing System.IO;\nusing System.Xml;\nusing System.Xml.XPath;\n\nusing var reader = XmlReader.Create(new StringReader(\"<catalog>\\n  <book id=\\\"b1\\\"><title>The Hobbit</title><price>12</price></book>\\n  <book id=\\\"b2\\\"><title>Kindred</title><price>18</price></book>\\n</catalog>\"),\n    new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });\nvar navigator = new XPathDocument(reader, XmlSpace.Preserve).CreateNavigator();\nvar namespaces = new XmlNamespaceManager(navigator.NameTable);\nvar result = navigator.Evaluate(\"count(/catalog/book)\", namespaces);\nif (result is XPathNodeIterator nodes)\n{\n    while (nodes.MoveNext())\n    {\n        var node = nodes.Current!;\n        Console.WriteLine(node.NodeType == XPathNodeType.Element ? node.OuterXml : node.Value);\n    }\n}\nelse Console.WriteLine(result);",
+      "expectedStdout": "2\n"
+    }
+  ]
+}
