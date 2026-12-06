@@ -245,6 +245,10 @@ jobs:
         run: |
           GO111MODULE=off GOTOOLCHAIN=local go test ./runtime/go-regex
           bash runtime/go-regex/build.sh "$RUNNER_TEMP/trypane-go-regex"
+      - name: Verify the fixed Go Encoding runtime
+        run: |
+          GO111MODULE=off GOTOOLCHAIN=local go test ./runtime/encoding/go
+          bash runtime/encoding/go/build.sh "$RUNNER_TEMP/trypane-go-encoding"
       - name: Build the browser Go demo
         run: bash prototype/browser-go/build.sh
       - name: Build and unit-test the Go type-checking spike
