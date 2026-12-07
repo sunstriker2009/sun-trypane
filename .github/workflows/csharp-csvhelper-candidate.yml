@@ -1,0 +1,82 @@
+name: Standalone C# CsvHelper candidate
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/csharp-csvhelper-candidate.yml'
+      - 'docs/CSHARP-CSVHELPER-CANDIDATE.md'
+      - 'tools/csharp-csvhelper-candidate.mjs'
+      - 'tools/runtime-manifest*.mjs'
+      - 'tests/fixtures/csharp-standalone/**'
+      - 'tests/fixtures/codefolio-csharp-corpus.json'
+      - 'prototype/csharp/csvhelper/**'
+      - 'prototype/container-runner.mjs'
+      - 'prototype/snippet-limits.mjs'
+      - 'src/**'
+      - 'package*.json'
+      - 'LICENSE'
+      - 'NOTICE.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tools/csharp-csvhelper-candidate.mjs
+      - name: Prepare independent consumer fixture
+        run: |
+          mkdir -p dist/csharp-standalone-fixture
+          cp tests/fixtures/csharp-standalone/verify.mjs tests/fixtures/codefolio-csharp-corpus.json dist/csharp-standalone-fixture/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csharp-csvhelper-candidate
+          path: dist/csharp-csvhelper-candidate/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csharp-csvhelper-test-fixture
+          path: dist/csharp-standalone-fixture/
+          if-no-files-found: error
+  consume:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # Deliberately no checkout. The test fixture contains only the example app and data.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: csharp-csvhelper-candidate
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: csharp-csvhelper-test-fixture
+          path: ${{ runner.temp }}/consumer
+      - name: Install and verify from the two candidate archives
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          set -euo pipefail
+          test ! -e "$GITHUB_WORKSPACE/.git"
+          (cd ../candidate && sha256sum -c SHA256SUMS)
+          printf '%s\n' '{"type":"module","private":true}' > package.json
+          npm install --offline --ignore-scripts --no-audit --no-fund ../candidate/*.tgz
+          mkdir runtime
+          tar -xzf ../candidate/*.tar.gz -C runtime
+          node -p 'JSON.stringify({bundleId:"csharp-local-csvhelper", protocol:"trypane-local-result-v1", libraryVersion:require("./node_modules/trypane/package.json").version})' > expectations.json
+          ./node_modules/.bin/trypane-runtime-manifest verify runtime expectations.json
+          bash runtime/prototype/csharp/csvhelper/build.sh
+          node verify.mjs runtime
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csharp-csvhelper-consumer-result
+          path: ${{ runner.temp }}/consumer/standalone-result.json
+          if-no-files-found: error
