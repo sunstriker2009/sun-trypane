@@ -34,3 +34,5 @@ Rebuild the consumer and run the installed API/pane checks. The package name cha
 5. After approved publication, verify actual registry metadata, package integrity, LICENSE/NOTICE contents and clean registry installation with API/pane and separately provisioned matching runtimes. Record the immutable version, source, package digest, runtime artifacts and validation evidence before closing M47.
 
 The existing [GitHub Regex release guide](operations/RELEASE.md) describes v0.1.0 assets. It is not an npm publishing workflow. No new publishing workflow or deployment is introduced by this preparation.
+
+The [standalone local CsvHelper candidate](https://github.com/sunstriker2009/sun-trypane/blob/main/docs/CSHARP-CSVHELPER-CANDIDATE.md) has its own archive and clean-consumer check. It stays opt-in and does not change the registry publication gates or the package-free default.
