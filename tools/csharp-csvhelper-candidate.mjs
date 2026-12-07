@@ -14,9 +14,9 @@ const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const handoff = 'CSHARP-RELEASE-HANDOFF.md';
 const baseFiles = ['Dockerfile', 'execute.sh', 'NuGet.Config', 'run.mjs', 'Snippet.csproj'];
 const profiles = [
-  { bundleId: 'csharp-local', profile: 'prototype/csharp', files: baseFiles,
+  { bundleId: 'csharp-local', bundleVersion: '0.1.1', profile: 'prototype/csharp', files: baseFiles,
     image: 'trypane-csharp-prototype:local-v2', variant: 'docker-cli-ipc-v1' },
-  { bundleId: 'csharp-local-csvhelper', profile: 'prototype/csharp/csvhelper',
+  { bundleId: 'csharp-local-csvhelper', bundleVersion: '0.1.0', profile: 'prototype/csharp/csvhelper',
     files: [...baseFiles, 'build.sh', 'NOTICE.md', 'packages.lock.json'],
     image: 'trypane-csharp-prototype:csvhelper-33.1.0', variant: 'docker-cli-ipc-offline-csvhelper-v1',
     csvhelper: '33.1.0' },
@@ -33,8 +33,7 @@ try {
   const files = [packed.filename, handoff];
   await copyFile('docs/' + handoff, join(out, handoff));
   for (const profile of profiles) {
-    const { bundleId, image, variant, csvhelper } = profile;
-    const bundleVersion = '0.1.0';
+    const { bundleId, bundleVersion, image, variant, csvhelper } = profile;
     const runtime = join(root, bundleId);
     await mkdir(join(runtime, profile.profile), { recursive: true });
     for (const path of ['LICENSE', 'NOTICE.md', 'prototype/container-runner.mjs', 'prototype/snippet-limits.mjs',
