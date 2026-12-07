@@ -4,11 +4,12 @@ on:
     paths:
       - '.github/workflows/csharp-csvhelper-candidate.yml'
       - 'docs/CSHARP-CSVHELPER-CANDIDATE.md'
+      - 'docs/CSHARP-RELEASE-HANDOFF.md'
       - 'tools/csharp-csvhelper-candidate.mjs'
       - 'tools/runtime-manifest*.mjs'
       - 'tests/fixtures/csharp-standalone/**'
       - 'tests/fixtures/codefolio-csharp-corpus.json'
-      - 'prototype/csharp/csvhelper/**'
+      - 'prototype/csharp/**'
       - 'prototype/container-runner.mjs'
       - 'prototype/snippet-limits.mjs'
       - 'src/**'
@@ -36,7 +37,7 @@ jobs:
           cp tests/fixtures/csharp-standalone/verify.mjs tests/fixtures/codefolio-csharp-corpus.json dist/csharp-standalone-fixture/
       - uses: actions/upload-artifact@v4
         with:
-          name: csharp-csvhelper-candidate
+          name: csharp-release-handoff
           path: dist/csharp-csvhelper-candidate/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -55,26 +56,32 @@ jobs:
           node-version: '24'
       - uses: actions/download-artifact@v4
         with:
-          name: csharp-csvhelper-candidate
-          path: ${{ runner.temp }}/candidate
+          name: csharp-release-handoff
+          path: ${{ runner.temp }}/consumer
       - uses: actions/download-artifact@v4
         with:
           name: csharp-csvhelper-test-fixture
           path: ${{ runner.temp }}/consumer
-      - name: Install and verify from the two candidate archives
+      - name: Follow the packaged guide and run both documented samples
         working-directory: ${{ runner.temp }}/consumer
         run: |
           set -euo pipefail
           test ! -e "$GITHUB_WORKSPACE/.git"
-          (cd ../candidate && sha256sum -c SHA256SUMS)
-          printf '%s\n' '{"type":"module","private":true}' > package.json
-          npm install --offline --ignore-scripts --no-audit --no-fund ../candidate/*.tgz
-          mkdir runtime
-          tar -xzf ../candidate/*.tar.gz -C runtime
-          node -p 'JSON.stringify({bundleId:"csharp-local-csvhelper", protocol:"trypane-local-result-v1", libraryVersion:require("./node_modules/trypane/package.json").version})' > expectations.json
-          ./node_modules/.bin/trypane-runtime-manifest verify runtime expectations.json
-          bash runtime/prototype/csharp/csvhelper/build.sh
-          node verify.mjs runtime
+          sha256sum -c SHA256SUMS
+          extract() {
+            awk -v lang="$1" '$0=="```" && body { exit } body { print } $0=="```" lang { body=1 }' CSHARP-RELEASE-HANDOFF.md
+          }
+          extract bash > setup.sh
+          extract js > example.mjs
+          test -s setup.sh && test -s example.mjs
+          bash setup.sh
+          default_output=$(node example.mjs)
+          test "$default_output" = 'TryPane local C#'
+          bash setup.sh csvhelper
+          csv_output=$(node example.mjs csvhelper)
+          test "$csv_output" = CsvReader
+          printf 'Verified handoff samples: %s; %s\n' "$default_output" "$csv_output"
+          node verify.mjs runtime-csharp-local-csvhelper runtime-csharp-local
       - uses: actions/upload-artifact@v4
         with:
           name: csharp-csvhelper-consumer-result

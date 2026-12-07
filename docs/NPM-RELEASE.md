@@ -36,3 +36,5 @@ Rebuild the consumer and run the installed API/pane checks. The package name cha
 The existing [GitHub Regex release guide](operations/RELEASE.md) describes v0.1.0 assets. It is not an npm publishing workflow. No new publishing workflow or deployment is introduced by this preparation.
 
 The [standalone local CsvHelper candidate](https://github.com/sunstriker2009/sun-trypane/blob/main/docs/CSHARP-CSVHELPER-CANDIDATE.md) has its own archive and clean-consumer check. It stays opt-in and does not change the registry publication gates or the package-free default.
+
+The [local C# handoff rehearsal](https://github.com/sunstriker2009/sun-trypane/blob/main/docs/CSHARP-RELEASE-HANDOFF.md) tests packaged instructions and both images in a fresh consumer. It uses the private development tarball. A stable version, pinned SDK image provenance, durable runtime artifact distribution, and the full release validation in step 3 remain separate from this C# rehearsal.
